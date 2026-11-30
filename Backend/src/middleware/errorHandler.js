@@ -3,9 +3,7 @@ const errorHandler = (err, req, res, next) => {
   console.error(`[API Error] ${req.method} ${req.url}:`, err.stack || err.message);
 
   const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  const clientMessage = isProd && statusCode === 500
-    ? 'An unexpected server error occurred. Please contact store administration.'
-    : (err.message || 'Internal Server Error');
+  const clientMessage = err.message || (isProd && statusCode === 500 ? 'An unexpected server error occurred.' : 'Internal Server Error');
 
   res.status(statusCode).json({
     success: false,

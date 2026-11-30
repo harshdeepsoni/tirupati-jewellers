@@ -25,20 +25,8 @@ const mediaSchema = new mongoose.Schema(
     },
     folder: {
       type: String,
-      enum: [
-        'general',
-        'hero',
-        'models',
-        'gold_banners',
-        'silver_banners',
-        'products',
-        'categories',
-        'bridal',
-        'custom_design',
-        'instagram',
-        'about'
-      ],
-      default: 'general',
+      trim: true,
+      default: 'products',
     },
     title: {
       type: String,

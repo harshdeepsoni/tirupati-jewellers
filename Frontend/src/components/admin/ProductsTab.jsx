@@ -249,7 +249,7 @@ const ProductsTab = ({ token }) => {
       const uploadData = new FormData();
       uploadData.append('images', file);
       uploadData.append('image', file);
-      uploadData.append('folder', formData.metal === 'Silver' ? 'silver-collection' : 'gold-collection');
+      uploadData.append('folder', 'products');
 
       const res = await fetch(`${API_BASE}/media/upload`, {
         method: 'POST',
