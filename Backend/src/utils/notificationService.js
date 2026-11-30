@@ -245,9 +245,9 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
   const silver925 = rates.silver?.['925']?.ratePerKg ? rates.silver['925'].ratePerKg : 87500;
   const makingGold = rates.makingCharges?.gold || 12;
   const makingSilver = rates.makingCharges?.silver || 15;
-  const lastUpdated = rates.lastUpdatedText || 'Today, Live Market Rate';
+  const lastUpdated = rates.lastUpdatedText || 'Today, Live Market Benchmark';
 
-  const dateStr = new Date().toLocaleDateString('hi-IN', {
+  const dateStr = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -256,17 +256,17 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
   const whatsappUrl = `https://wa.me/91${storePhone}?text=${encodeURIComponent("Namaste Tirupati Jewellers, I would like to enquire about today's live bullion rates and jewellery designs.")}`;
 
   return `<!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>दैनिक स्वर्ण व रजत भाव - ${storeName}</title>
+  <title>Today's Live Bullion Benchmark - ${storeName}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #FAF7F0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #2D211C; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F0; padding: 25px 12px 45px 12px;">
     <tr>
       <td align="center">
-        <!-- Main Email Card -->
+        <!-- Main Email Container -->
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E8DEC8; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.06);">
           
           <!-- 1. LUXURY ROYAL GREEN BRAND HEADER -->
@@ -302,7 +302,7 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <tr>
                   <td style="background-color: #F0E7D6; border: 1px solid #DDD4C0; border-radius: 20px; padding: 5px 14px;">
                     <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #193C32;">
-                      ✨ दैनिक स्वर्ण व रजत भाव • ${dateStr}
+                      ✨ LIVE BULLION BENCHMARK • ${dateStr}
                     </span>
                   </td>
                 </tr>
@@ -310,10 +310,10 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
 
               <!-- Salutation -->
               <h2 style="margin: 0 0 10px 0; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; color: #193C32;">
-                नमस्ते! आज के आधिकारिक शो-रूम भाव
+                Today's Official Showroom Bullion Rates
               </h2>
               <p style="margin: 0 0 24px 0; font-size: 13px; line-height: 1.6; color: #5A4F46;">
-                तिरुपति ज्वेलर्स, बहरोड़ द्वारा आज का सत्यापित 10 ग्राम (तोला) स्वर्ण व प्रति किलोग्राम रजत भाव निम्नलिखित है (${lastUpdated}):
+                Below are today's verified gold rates per 10 grams (Tola standard) and silver rates per kilogram, handcrafted and published by master karigars at Tirupati Jewellers, Behror (${lastUpdated}):
               </p>
 
               <!-- 3. RATES CARDS TABLE -->
@@ -322,17 +322,17 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <!-- Gold 24K and Gold 22K (Row 1) -->
                 <tr>
                   <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">24K शुद्ध सोना (99.9%)</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">24K Pure Gold (99.9%)</div>
                     <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(gold24k)}</div>
-                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">शुद्ध बुलियन बार / गिन्नी</div>
+                    <div style="font-size: 11px; color: #74685F;">per 10 Grams (Tola)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">Bullion Bars & Pure Vedhni</div>
                   </td>
                   <td width="4%"></td>
                   <td width="48%" valign="top" style="background-color: #FFFDF9; border: 2px solid #C49338; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #C49338; text-transform: uppercase;">★ 22K हॉलमार्क (916)</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #C49338; text-transform: uppercase;">★ 22K Hallmark (916)</div>
                     <div style="font-size: 25px; font-weight: 800; color: #C49338; margin: 8px 0 2px 0;">${formatINR(gold22k)}</div>
-                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 700;">मानक आभूषण निर्माण</div>
+                    <div style="font-size: 11px; color: #74685F;">per 10 Grams (Tola)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 700;">Standard Jewellery Making</div>
                   </td>
                 </tr>
 
@@ -341,17 +341,17 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <!-- Gold 18K and Silver 999 (Row 2) -->
                 <tr>
                   <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">18K स्टडेड सोना (75%)</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">18K Studded Gold (75%)</div>
                     <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(gold18k)}</div>
-                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">डायमंड व मॉडर्न डिज़ाइन्स</div>
+                    <div style="font-size: 11px; color: #74685F;">per 10 Grams (Tola)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">Diamond & Modern Jewellery</div>
                   </td>
                   <td width="4%"></td>
                   <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">999 शुद्ध चांदी (फाइन)</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">999 Fine Silver (Pure)</div>
                     <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(silver999)}</div>
-                    <div style="font-size: 11px; color: #74685F;">प्रति 1 किलोग्राम (${formatINR(silver999 / 100)} / 10g)</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">सिक्के, सिल्ली व मूर्तियां</div>
+                    <div style="font-size: 11px; color: #74685F;">per 1 Kilogram (${formatINR(silver999 / 100)} / 10g)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">Coins, Bars & Sacred Idols</div>
                   </td>
                 </tr>
 
@@ -360,17 +360,17 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <!-- Silver 925 and Making Charges (Row 3) -->
                 <tr>
                   <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">925 स्टर्लिंग चांदी</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">925 Sterling Silver</div>
                     <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(silver925)}</div>
-                    <div style="font-size: 11px; color: #74685F;">प्रति 1 किलोग्राम (${formatINR(silver925 / 100)} / 10g)</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">पायल, कड़े व आभूषण</div>
+                    <div style="font-size: 11px; color: #74685F;">per 1 Kilogram (${formatINR(silver925 / 100)} / 10g)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">Payals, Kadas & Ornaments</div>
                   </td>
                   <td width="4%"></td>
                   <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
-                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">कारीगरी (Making Charges)</div>
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">Making Charges (Karigari)</div>
                     <div style="font-size: 22px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${makingGold}% <span style="font-size: 14px; font-weight: 400; color: #74685F;">/</span> ${makingSilver}%</div>
-                    <div style="font-size: 11px; color: #74685F;">स्वर्ण ${makingGold}% • रजत ${makingSilver}%</div>
-                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 600;">हस्तनिर्मित राजस्थानी कारीगरी</div>
+                    <div style="font-size: 11px; color: #74685F;">Gold ${makingGold}% • Silver ${makingSilver}%</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 600;">Handcrafted Rajasthani Art</div>
                   </td>
                 </tr>
 
@@ -381,12 +381,12 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <tr>
                   <td>
                     <div style="font-size: 12px; font-weight: 700; color: #193C32; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
-                      🛡️ तिरुपति ज्वेलर्स शुद्धता की गारंटी
+                      🛡️ Tirupati Jewellers Hallmark Guarantee
                     </div>
                     <div style="font-size: 12px; line-height: 1.7; color: #5A4F46;">
-                      ✓ <strong>100% BIS 916 हॉलमार्क</strong> लेजर HUID प्रमाणित आभूषण<br>
-                      ✓ <strong>सटीक डिजिटल इलेक्ट्रॉनिक तुलाई</strong> का पूर्ण भरोसा<br>
-                      ✓ <strong>आजीवन कारीगरी व पॉलिशिंग</strong> की निःशुल्क सुविधा
+                      ✓ <strong>100% BIS 916 Hallmark</strong> with certified laser HUID authentication<br>
+                      ✓ <strong>Precision Electronic Digital Scales</strong> for total weight transparency<br>
+                      ✓ <strong>Lifetime Karigari & Complimentary Polishing</strong> at our Behror showroom
                     </div>
                   </td>
                 </tr>
@@ -397,14 +397,14 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 <tr>
                   <td align="center" style="padding-bottom: 12px;">
                     <a href="${clientUrl}/gold" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #193C32; color: #FAF7F0 !important; text-decoration: none; padding: 14px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; box-sizing: border-box; box-shadow: 0 4px 12px rgba(25,60,50,0.25);">
-                      ✨ नई ज्वेलरी डिज़ाइन्स देखें
+                      ✨ Explore Jewellery Collections
                     </a>
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
                     <a href="${whatsappUrl}" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #25D366; color: #FFFFFF !important; text-decoration: none; padding: 13px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: center; box-sizing: border-box;">
-                      💬 व्हाट्सएप पर पूछताछ या बुकिंग करें
+                      💬 Enquire or Book on WhatsApp
                     </a>
                   </td>
                 </tr>
@@ -423,10 +423,10 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
                 ${storeLocation}
               </div>
               <div style="color: #74685F;">
-                फ़ोन / व्हाट्सएप: +91 ${storePhone} • ईमेल: tirupatijewellers45@gmail.com
+                Phone / WhatsApp: +91 ${storePhone} • Email: tirupatijewellers45@gmail.com
               </div>
               <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #2C1E19; color: #5A473E; font-size: 10px;">
-                यह आधिकारिक दैनिक भाव ईमेल आपको इसलिए भेजा गया है क्योंकि आपने tirupatijewellers.online पर सदस्यता ली है।
+                You are receiving this official daily bullion rate broadcast because you subscribed on tirupatijewellers.online
               </div>
             </td>
           </tr>
@@ -521,29 +521,33 @@ const notifySubscribersDailyRates = async (rates) => {
 
     const emailList = activeSubscribers.map((s) => s.email);
     const storeName = process.env.STORE_NAME || 'Tirupati Jewellers';
-    const emailSubject = `👑 दैनिक स्वर्ण व रजत भाव • ${storeName}, Behror`;
+    const emailSubject = `👑 Today's Live Bullion Bhav • ${storeName}, Behror`;
     const emailHtml = generateDailyRateEmailHtml(rates);
 
     const transporter = createTransporter();
 
     let deliveredCount = 0;
     if (transporter) {
-      for (const email of emailList) {
-        try {
-          await transporter.sendMail({
-            from: `"${storeName}, Behror" <${process.env.SMTP_USER}>`,
-            replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
-            to: email,
-            subject: emailSubject,
-            html: emailHtml,
-          });
-          deliveredCount++;
-          console.log(`[NotificationService] Daily rates email dispatched to: ${email}`);
-        } catch (mailErr) {
-          console.error(`[NotificationService] Error sending rate email to ${email}:`, mailErr.message);
-        }
-      }
-      console.log(`[NotificationService] Daily rates email broadcast finished: ${deliveredCount}/${emailList.length} sent.`);
+      // Parallel concurrent dispatch for super-fast broadcast
+      const sendPromises = emailList.map((email) =>
+        transporter.sendMail({
+          from: `"${storeName}, Behror" <${process.env.SMTP_USER}>`,
+          replyTo: process.env.SMTP_REPLY_TO || 'tirupatijewellers45@gmail.com',
+          to: email,
+          subject: emailSubject,
+          html: emailHtml,
+        }).then(() => {
+          console.log(`[NotificationService] Daily rate email dispatched to: ${email}`);
+          return { email, success: true };
+        }).catch((mailErr) => {
+          console.error(`[NotificationService] Error sending to ${email}:`, mailErr.message);
+          return { email, success: false, error: mailErr.message };
+        })
+      );
+
+      const results = await Promise.allSettled(sendPromises);
+      deliveredCount = results.filter((r) => r.status === 'fulfilled' && r.value.success).length;
+      console.log(`[NotificationService] Daily rates email broadcast finished: ${deliveredCount}/${emailList.length} sent in parallel.`);
     } else {
       console.log(`\n======================================================`);
       console.log(`[SIMULATED EMAIL BROADCAST - DAILY BULLION RATES]`);
