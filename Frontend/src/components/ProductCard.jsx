@@ -61,18 +61,20 @@ const ProductCard = ({ product, illustrationType }) => {
     <div className="flex flex-col text-left group">
       {/* 1. Large Beige Background Card (#F0E7D6) */}
       <div className="relative aspect-square w-full bg-[#F0E7D6] flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:bg-[#ECE1CD]">
-        <Link to={`/product/${product.id}`} className="w-full h-full flex items-center justify-center p-5">
+        <Link to={`/product/${product.id}`} className="w-full h-full block overflow-hidden">
           {product.images && product.images.length > 0 && product.images[0] ? (
             <img
               src={resolveImageUrl(product.images[0])}
               alt={product.name}
-              className="w-full h-full object-contain p-2"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
             />
           ) : (
-            renderIllustration()
+            <div className="w-full h-full flex items-center justify-center p-6">
+              {renderIllustration()}
+            </div>
           )}
         </Link>
 

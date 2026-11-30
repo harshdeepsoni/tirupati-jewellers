@@ -19,7 +19,7 @@ import ProductCard from '../components/ProductCard';
 import { getProductById, PRODUCTS } from '../data/products';
 import { useWishlist } from '../context/WishlistContext';
 import { useShopCMS } from '../context/ShopCMSContext';
-import { formatINR, generateProductWhatsAppUrl } from '../utils/priceCalculator';
+import { formatINR, generateProductWhatsAppUrl, resolveImageUrl } from '../utils/priceCalculator';
 import { API_BASE } from '../config/api';
 
 const ProductDetails = () => {
@@ -149,8 +149,21 @@ const ProductDetails = () => {
           {/* Left Column: Image Gallery (6 cols) */}
           <div className="lg:col-span-6 space-y-4">
             {/* Primary Large Image */}
-            <div className="relative aspect-square overflow-hidden bg-[#F0E7D6] border border-[#EEE2C9] flex items-center justify-center p-8">
-              <ProductCard product={product} />
+            <div className="relative aspect-square overflow-hidden bg-[#F0E7D6] border border-[#EEE2C9] flex items-center justify-center">
+              {product.images && product.images.length > 0 && product.images[selectedImage || 0] ? (
+                <img
+                  src={resolveImageUrl(product.images[selectedImage || 0])}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center p-8">
+                  <ProductCard product={product} />
+                </div>
+              )}
 
               {/* ID Badge */}
               <div className="absolute top-4 left-4 z-10">
@@ -167,6 +180,30 @@ const ProductDetails = () => {
                 </span>
               </div>
             </div>
+
+            {/* Thumbnail Row if Multiple Images */}
+            {product.images && product.images.length > 1 && (
+              <div className="flex gap-2.5 overflow-x-auto pb-2">
+                {product.images.map((img, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedImage(idx)}
+                    className={`w-16 h-16 flex-shrink-0 border overflow-hidden transition-all ${
+                      selectedImage === idx
+                        ? 'border-[#C49338] ring-2 ring-[#C49338]/30'
+                        : 'border-[#EEE2C9] opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={resolveImageUrl(img)}
+                      alt={`${product.name} thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Quality & Assurance Badges */}
             <div className="grid grid-cols-3 gap-3 pt-4 border-t border-[#EEE2C9] text-center">
