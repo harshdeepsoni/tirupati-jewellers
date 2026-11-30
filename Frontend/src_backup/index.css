@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────────────
+   BASE LAYER — Exact Aurelia-style warm luxury theme
+──────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F5EFE0;   /* warm cream — matches Aurelia reference bg */
+    color: #2A2420;              /* dark warm brown body text */
+    font-family: 'Montserrat', system-ui, sans-serif;
+    letter-spacing: 0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, .font-serif {
+    font-family: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+    letter-spacing: 0.01em;
+    color: #1E1A16;
+  }
+
+  .font-display {
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.08em;
+  }
+
+  a {
+    text-decoration: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────
+   COMPONENT LAYER — Reusable luxury classes
+──────────────────────────────────────────────────────── */
+@layer components {
+
+  /* Gold gradient text for headings */
+  .text-gold {
+    color: #B8870B;
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #D4A820 0%, #B8870B 50%, #9A7209 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Warm sand card block — exact match to Aurelia category & product cards */
+  .card-sand {
+    background-color: #E8E2CC;
+    border: 1px solid #DDD6C0;
+  }
+
+  /* Primary CTA button — dark forest green (Aurelia's "Shop Collection" style) */
+  .btn-primary {
+    @apply px-7 py-3 bg-forest text-cream font-sans text-xs tracking-wide uppercase font-medium transition-all duration-300 hover:bg-opacity-90 shadow-sm inline-flex items-center justify-center gap-2;
+  }
+
+  /* Outline CTA button */
+  .btn-outline {
+    @apply px-7 py-3 bg-transparent text-bark font-sans text-xs tracking-wide uppercase font-medium border border-bark/50 hover:border-bark transition-all duration-300 inline-flex items-center justify-center gap-2;
+  }
+
+  /* Section label — small gold eyebrow text above headings */
+  .eyebrow {
+    @apply text-gold text-[10px] sm:text-xs font-sans tracking-[0.3em] uppercase font-semibold block;
+  }
+
+  /* Section heading — large Cormorant Garamond */
+  .section-heading {
+    @apply font-serif text-3xl sm:text-4xl lg:text-5xl text-bark font-normal tracking-tight;
+  }
+}
+
+/* ───────────────────────────────────────────────────────
+   UTILITIES LAYER — Custom helpers
+──────────────────────────────────────────────────────── */
+@layer utilities {
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Subtle scale variants not in default Tailwind */
+  .scale-102 { transform: scale(1.02); }
+  .scale-103 { transform: scale(1.03); }
+  .scale-108 { transform: scale(1.08); }
+}
+
+/* ───────────────────────────────────────────────────────
+   SCROLLBAR — Warm luxury style
+──────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #F5EFE0; }
+::-webkit-scrollbar-thumb {
+  background: #C9B88A;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: #B8870B; }

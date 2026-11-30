@@ -1,0 +1,37 @@
+# Dependency directories
+node_modules/
+*/node_modules/
+
+# Environment and secrets
+.env
+*.env
+.env.*
+!.env.example
+Backend/.env
+Frontend/.env
+Frontend/.env.*
+
+# Backups and temporary dumps
+.backup/
+_security_backup_pre_hardening/
+*.bak
+*.dump
+
+# Uploads and media
+Backend/uploads/*
+!Backend/uploads/.gitkeep
+
+# Production builds
+dist/
+build/
+Frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System files
+.DS_Store
+Thumbs.db

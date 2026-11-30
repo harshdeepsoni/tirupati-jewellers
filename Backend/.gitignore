@@ -1,0 +1,14 @@
+# Backend Environment Variables & Credentials
+.env
+*.env
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Media Uploads (User Content)
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log

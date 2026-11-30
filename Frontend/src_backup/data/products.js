@@ -1,0 +1,546 @@
+// Products Catalogue for Tirupati Jewellers
+// Featuring Real Indian Male & Female Models Wearing Authentic Luxury Jewellery
+
+export const PRODUCTS = [
+  // --- GOLD PRODUCTS ---
+  {
+    id: "TJ-GLD-101",
+    name: "Royal Rajwada Kundan Polki Choker Set",
+    category: "Bridal Jewellery",
+    categorySlug: "bridal-jewellery",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 64.8,
+    price: 524000,
+    makingCharges: "14%",
+    stoneDetails: "Syndicate Uncut Polki Diamonds, Basra Pearls & Burmese Ruby Beads",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "An imperial heirloom choker set modeled in full bridal grandeur. Crafted with opulent Kundan setting and intricate reverse meenakari work, embellished with natural seed pearls and dangling ruby drops.",
+    images: [
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1753996157689-dc7d133eee64?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1781077128119-f9977d4327b1?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-102",
+    name: "Nawabi Heritage 22K Gold Raani Haar",
+    category: "Gold Necklaces",
+    categorySlug: "necklaces",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 52.3,
+    price: 422000,
+    makingCharges: "12%",
+    stoneDetails: "Natural Colombian Emeralds & Fine Gold Beads",
+    occasion: "Bridal",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "A breathtaking long ceremonial necklace modeled on an Indian royal portrait. Elaborate hand-carved floral motifs, graduating gold spheres, and bezel-set emerald pendants radiating timeless majesty.",
+    images: [
+      "https://images.unsplash.com/photo-1753996157689-dc7d133eee64?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1748799026161-258b0d19f017?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-103",
+    name: "Padmavati Antique Temple Peacock Har",
+    category: "Gold Necklaces",
+    categorySlug: "necklaces",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Antique Finish",
+    weight: 78.4,
+    price: 635000,
+    makingCharges: "15%",
+    stoneDetails: "Kemp Stones, South Sea Pearls & Antique Nakshi Work",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Mastercrafted temple artwork featuring dancing peacocks and Goddess motifs modeled on an authentic Indian bride. Created through ancient repoussé and chiseled nakshi craftsmanship.",
+    images: [
+      "https://images.unsplash.com/photo-1781077128119-f9977d4327b1?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-104",
+    name: "Mayuri Heritage 22K Gold Jhumka",
+    category: "Gold Jhumka",
+    categorySlug: "jhumka",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 24.5,
+    price: 198000,
+    makingCharges: "12%",
+    stoneDetails: "Ruby Cabochons & Tiny Seed Pearl Hangings",
+    occasion: "Festive",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Traditional bell jhumkas modeled by an Indian bride adjusting her earrings. Delicate peacock plumes and cascading triple-tier jhumki domes that sway gracefully with every movement.",
+    images: [
+      "https://images.unsplash.com/photo-1748799026161-258b0d19f017?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-105",
+    name: "Noor-e-Chashm Chandbali Earrings",
+    category: "Gold Earrings",
+    categorySlug: "earrings",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 28.2,
+    price: 228000,
+    makingCharges: "12%",
+    stoneDetails: "Polki Slices & Freshwater Cultured Pearls",
+    occasion: "Festive",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: false,
+    inStock: true,
+    description: "Crescent moon shaped chandbalis with intricate floral filigree, modeled in champagne gold polish with delicate pearl fringe.",
+    images: [
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1748799026161-258b0d19f017?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-106",
+    name: "Devyani Royal Patla Gold Bangles (Pair)",
+    category: "Gold Bangles",
+    categorySlug: "bangles",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 46.0,
+    price: 368000,
+    makingCharges: "10%",
+    stoneDetails: "Pure Solid Gold - No Stones",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Substantial broad patla gold bangles modeled on a bride's mehendi-adorned hands. Hand-engraved floral jaali and diamond-cut edges that catch the light with regal brilliance.",
+    images: [
+      "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1598560917505-59a3ad559071?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-107",
+    name: "Singhasan Royal 22K Gold Kada",
+    category: "Gold Kada",
+    categorySlug: "kada",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Heavy Gold",
+    weight: 38.6,
+    price: 312000,
+    makingCharges: "11%",
+    stoneDetails: "Ruby Eyes on Lion Terminals",
+    occasion: "Everyday Luxury",
+    isNewArrival: true,
+    isBestSeller: false,
+    isFeatured: true,
+    inStock: true,
+    description: "An imposing open-cuff kada modeled by an Indian royal groom in traditional sherwani. Sculpted lion terminals and ornate floral carving embodying strength, dignity, and regal Indian luxury.",
+    images: [
+      "https://images.unsplash.com/photo-1755931450169-513db8303ccf?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1598560917505-59a3ad559071?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-108",
+    name: "Solitaire Halo 18K Yellow Gold Ring",
+    category: "Gold Rings",
+    categorySlug: "rings",
+    metal: "Gold",
+    purity: "18K",
+    purityDescription: "750 Hallmarked Gold",
+    weight: 6.8,
+    price: 68500,
+    makingCharges: "14%",
+    stoneDetails: "Round Brilliant Solitaire Diamond (VVS1 - E Color)",
+    occasion: "Everyday Luxury",
+    isNewArrival: true,
+    isBestSeller: false,
+    isFeatured: true,
+    inStock: true,
+    description: "An elegant engagement ring modeled on hand. Brilliant round solitaire surrounded by a micropavé halo in radiant 18K yellow gold.",
+    images: [
+      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1603561596112-0a132b757442?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-109",
+    name: "Aaradhya Sacred 22K Gold Mangalsutra",
+    category: "Mangalsutra",
+    categorySlug: "mangalsutra",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 18.4,
+    price: 152000,
+    makingCharges: "11%",
+    stoneDetails: "Natural Black Spinel Beads & Solitaire Diamond Accent",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: false,
+    inStock: true,
+    description: "Harmonizing sacred traditions with sleek modern aesthetics, modeled on an Indian bride with double strand auspicious black beads and a curved diamond-gold pendant.",
+    images: [
+      "https://images.unsplash.com/photo-1779253806092-05bca568d85b?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1753996157689-dc7d133eee64?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-110",
+    name: "Tirupati Balaji Sacred 24K Gold Coin Pendant",
+    category: "Gold Pendants",
+    categorySlug: "pendants",
+    metal: "Gold",
+    purity: "24K",
+    purityDescription: "999 Pure Bullion Gold Coin with 22K Bezel",
+    weight: 11.5,
+    price: 98000,
+    makingCharges: "8%",
+    stoneDetails: "Pure Gold Medallion",
+    occasion: "Pooja & Spiritual",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "An auspicious devotional masterpiece modeled with fine chain. Sacred embossing of Lord Sri Venkateswara Tirupati Balaji enclosed within an ornate 22K gold sunburst frame.",
+    images: [
+      "https://images.unsplash.com/photo-1753996157689-dc7d133eee64?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1610375461246-83df859d849d?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-111",
+    name: "Maharani Pearl & Kundan Bridal Nath",
+    category: "Nose Pins",
+    categorySlug: "nose-pins",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Gold",
+    weight: 7.2,
+    price: 61000,
+    makingCharges: "15%",
+    stoneDetails: "Kundan, Basra Pearl String & Ruby Bead",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: false,
+    isFeatured: false,
+    inStock: true,
+    description: "A statement bridal nose ring modeled on an Indian bride. Crescent motif enriched with fine uncut kundan work, dangling pearls, and an embellished hair chain.",
+    images: [
+      "https://images.unsplash.com/photo-1748798856811-6a9a2941f685?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1544441893-675973e31985?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-GLD-112",
+    name: "Imperial King's 22K Gold Cuban Rope Chain",
+    category: "Gold Chains",
+    categorySlug: "chains",
+    metal: "Gold",
+    purity: "22K",
+    purityDescription: "916 Hallmarked Solid Gold",
+    weight: 35.0,
+    price: 279000,
+    makingCharges: "9%",
+    stoneDetails: "Pure Solid Gold",
+    occasion: "Everyday Luxury",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: false,
+    inStock: true,
+    description: "Modeled by an Indian groom in turban and sherwani. High-polish hand-linked diamond-cut rope chain with heavy-duty clasp, commanding in royal masculine luxury.",
+    images: [
+      "https://images.unsplash.com/photo-1755931450085-0aad773b467c?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1755931450169-513db8303ccf?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+
+  // --- SILVER PRODUCTS ---
+  {
+    id: "TJ-SLV-201",
+    name: "Ghungroo Bridal Heritage Silver Payal (Pair)",
+    category: "Silver Payal",
+    categorySlug: "payal",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Sterling Silver",
+    weight: 120.0,
+    price: 14800,
+    makingCharges: "₹35/g",
+    stoneDetails: "Handmade Silver Ghungroos & Floral Meena Accents",
+    occasion: "Bridal",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Modeled on bride's mehendi-adorned feet. Traditional broad wedding anklets crafted in heavy sterling silver with intricate mesh chain links and musical melodic ghungroo bells.",
+    images: [
+      "https://images.unsplash.com/photo-1600003014755-ba31aa59c4b6?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-202",
+    name: "Shri Lakshmi-Ganesh 99.9% Pure Silver Coins (100g)",
+    category: "Silver Coins",
+    categorySlug: "silver-coins",
+    metal: "Silver",
+    purity: "99.9 Pure Silver",
+    purityDescription: "999 Fine Pure Bullion Silver",
+    weight: 100.0,
+    price: 10500,
+    makingCharges: "₹10/g",
+    stoneDetails: "Pure Bullion Silver with Tamper-Proof Packaging",
+    occasion: "Pooja & Spiritual",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Auspicious pure 999 silver bar coin certified with 3D laser-minted portraiture of Goddess Lakshmi and Lord Ganesha, ideal for Dhanteras and gifting.",
+    images: [
+      "https://images.unsplash.com/photo-1610375461246-83df859d849d?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-203",
+    name: "Lord Venkateswara Tirupati Balaji Pure Silver Idol",
+    category: "Silver Idols",
+    categorySlug: "silver-idols",
+    metal: "Silver",
+    purity: "99.9 Pure Silver",
+    purityDescription: "999 Pure Silver Solid Murti",
+    weight: 240.0,
+    price: 32500,
+    makingCharges: "₹45/g",
+    stoneDetails: "Hand-chiseled Nakshi Silver Murti",
+    occasion: "Pooja & Spiritual",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "An awe-inspiring divine manifestation of Lord Tirupati Balaji handcrafted in pure silver with intricate ornamentation, conch, discus, and crown.",
+    images: [
+      "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1582560475093-ba66accbc424?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-204",
+    name: "Ashtalakshmi Royal Silver Pooja Thali Set (8-Piece)",
+    category: "Pooja Items",
+    categorySlug: "pooja-items",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Silver Thali Set",
+    weight: 350.0,
+    price: 44000,
+    makingCharges: "₹38/g",
+    stoneDetails: "Includes Thali, Diya, Kalash, Ghanti, Agarbatti stand & Bowls",
+    occasion: "Pooja & Spiritual",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "A complete devotional pooja ensemble embossed with the eight forms of Goddess Lakshmi along the rim, handcrafted for sacred worship and festival rituals.",
+    images: [
+      "https://images.unsplash.com/photo-1582560475093-ba66accbc424?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-205",
+    name: "Mayurakshi Oxidized Silver Bichhiya Toe Rings (Pair)",
+    category: "Silver Bichhiya",
+    categorySlug: "bichhiya",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Sterling Silver Antique Finish",
+    weight: 12.0,
+    price: 2400,
+    makingCharges: "₹50/g",
+    stoneDetails: "Hand-set Turquoise Enamel",
+    occasion: "Festive",
+    isNewArrival: true,
+    isBestSeller: false,
+    isFeatured: false,
+    inStock: true,
+    description: "Modeled on Indian feet with floral mehendi. Graceful adjustable toe rings crafted in sterling silver with vintage oxidization highlights and traditional floral motifs.",
+    images: [
+      "https://images.unsplash.com/photo-1600003014755-ba31aa59c4b6?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-206",
+    name: "Classic Italian Finish 925 Sterling Silver Chain",
+    category: "Silver Chains",
+    categorySlug: "chains",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Silver with Rhodium Coating",
+    weight: 22.0,
+    price: 3800,
+    makingCharges: "₹40/g",
+    stoneDetails: "Pure Sterling Silver - Anti-Tarnish Coating",
+    occasion: "Everyday Luxury",
+    isNewArrival: false,
+    isBestSeller: true,
+    isFeatured: false,
+    inStock: true,
+    description: "Modeled on an Indian gentleman in traditional attire. Sleek curb link chain crafted with high-polish rhodium plating preventing oxidation and ensuring long-lasting sheen.",
+    images: [
+      "https://images.unsplash.com/photo-1755931450085-0aad773b467c?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1755931450169-513db8303ccf?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-207",
+    name: "Celeste Tennis 925 Silver Bracelet",
+    category: "Silver Bracelets",
+    categorySlug: "bracelets",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Sterling Silver with White Gold Polish",
+    weight: 15.5,
+    price: 4900,
+    makingCharges: "₹60/g",
+    stoneDetails: "AAA Grade Cubic Zirconia Stones (4mm)",
+    occasion: "Festive",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: true,
+    inStock: true,
+    description: "Modeled on a woman's wrist. A show-stopping tennis wristlet lined with continuous sparkling CZ gemstones set in four-prong 925 sterling silver settings with double safety latch.",
+    images: [
+      "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-208",
+    name: "Royal Rajgharana Pure Silver Dinner Glass & Bowl Set",
+    category: "Silver Utensils",
+    categorySlug: "silver-utensils",
+    metal: "Silver",
+    purity: "99.9 Pure Silver",
+    purityDescription: "999 Pure Silver Dining Article",
+    weight: 180.0,
+    price: 24500,
+    makingCharges: "₹40/g",
+    stoneDetails: "Hammered Mirror Finish Pure Silver",
+    occasion: "Gifting",
+    isNewArrival: false,
+    isBestSeller: false,
+    isFeatured: true,
+    inStock: true,
+    description: "Handcrafted pure silver dining vessels celebrating Indian health traditions and opulent royal banquet hospitality.",
+    images: [
+      "https://images.unsplash.com/photo-1615655406736-b37c4fabf923?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1582560475093-ba66accbc424?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-209",
+    name: "Silver Peacock Filigree Gift Box & Kumkum Box",
+    category: "Silver Gifts",
+    categorySlug: "silver-gifts",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Silver",
+    weight: 65.0,
+    price: 8900,
+    makingCharges: "₹45/g",
+    stoneDetails: "Tarkashi Fine Silver Wire Artwork",
+    occasion: "Gifting",
+    isNewArrival: true,
+    isBestSeller: false,
+    isFeatured: false,
+    inStock: true,
+    description: "Delicate silver wire filigree decorative box crowned with a peacock finial, ideal for wedding trousseau gifting and ceremonial vermilion storage.",
+    images: [
+      "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1582560475093-ba66accbc424?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-210",
+    name: "Minimalist Dainty 925 Silver Anklet with Pearl Charms",
+    category: "Silver Anklets",
+    categorySlug: "anklets",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Sterling Silver",
+    weight: 14.2,
+    price: 2850,
+    makingCharges: "₹50/g",
+    stoneDetails: "Freshwater Biwa Pearls & Cubic Zirconia Drops",
+    occasion: "Everyday Luxury",
+    isNewArrival: true,
+    isBestSeller: true,
+    isFeatured: false,
+    inStock: true,
+    description: "Modeled gracefully on the ankle. Lightweight and chic modern anklet featuring an airy cable chain accentuated with luminous natural pearls, perfect for contemporary outfits.",
+    images: [
+      "https://images.unsplash.com/photo-1535632787350-4e68ef0ac584?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1600003014755-ba31aa59c4b6?q=80&w=1000&auto=format&fit=crop"
+    ]
+  },
+  {
+    id: "TJ-SLV-211",
+    name: "Chandrika Solitaire 925 Sterling Silver Ring",
+    category: "Silver Rings",
+    categorySlug: "rings",
+    metal: "Silver",
+    purity: "92.5 Sterling",
+    purityDescription: "925 Hallmarked Silver with Platinum Rhodium Plating",
+    weight: 4.8,
+    price: 1850,
+    makingCharges: "₹60/g",
+    stoneDetails: "AAA Swiss Cubic Zirconia Solitaire",
+    occasion: "Everyday Luxury",
+    isNewArrival: true,
+    isBestSeller: false,
+    isFeatured: true,
+    inStock: true,
+    description: "Modeled on hand. A glistening 925 sterling silver statement ring featuring an emerald-cut solitaire stone set in an open crown mount with micro-pavé band.",
+    images: [
+      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1603561596112-0a132b757442?q=80&w=1000&auto=format&fit=crop"
+    ]
+  }
+];
+
+export const getFeaturedProducts = () => PRODUCTS.filter(p => p.isFeatured);
+export const getNewArrivals = () => PRODUCTS.filter(p => p.isNewArrival);
+export const getBestSellers = () => PRODUCTS.filter(p => p.isBestSeller);
+export const getGoldProducts = () => PRODUCTS.filter(p => p.metal === "Gold");
+export const getSilverProducts = () => PRODUCTS.filter(p => p.metal === "Silver");
+export const getProductById = (id) => PRODUCTS.find(p => p.id === id);

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 110" width="100%" height="100%" fill="none">
+  <defs>
+    <!-- Rich Metallic Gold Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3E2B8"/>
+      <stop offset="25%" stop-color="#DFC07B"/>
+      <stop offset="50%" stop-color="#C49338"/>
+      <stop offset="75%" stop-color="#E5CA88"/>
+      <stop offset="100%" stop-color="#9E7022"/>
+    </linearGradient>
+
+    <!-- Deep Metallic Bronze for Subtle Shadows -->
+    <linearGradient id="goldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A57A28"/>
+      <stop offset="100%" stop-color="#6E4D12"/>
+    </linearGradient>
+
+    <!-- Center Gem Sparkle Gradient -->
+    <radialGradient id="gemGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="50%" stop-color="#EED599"/>
+      <stop offset="100%" stop-color="#C49338"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Group: Royal Emblem / Crest (Left side: center x=55, y=55) -->
+  <g transform="translate(10, 5)">
+    <!-- Outer Filigree Shield / Laurel Ring -->
+    <path d="M 50 18 C 72 18, 86 32, 86 54 C 86 78, 68 92, 50 96 C 32 92, 14 78, 14 54 C 14 32, 28 18, 50 18 Z" 
+          stroke="url(#goldGrad)" stroke-width="1.8" fill="none" opacity="0.85"/>
+    <path d="M 50 23 C 68 23, 81 35, 81 54 C 81 74, 65 87, 50 90 C 35 87, 19 74, 19 54 C 19 35, 32 23, 50 23 Z" 
+          stroke="url(#goldDark)" stroke-width="0.8" fill="none" opacity="0.5"/>
+
+    <!-- Royal Diamond Crown at Top -->
+    <polygon points="50,6 62,17 50,22 38,17" fill="url(#goldGrad)" stroke="url(#goldDark)" stroke-width="0.5"/>
+    <circle cx="50" cy="14" r="2.2" fill="url(#gemGlow)"/>
+
+    <!-- Interlocking "TJ" Monogram (Tirupati Jewellers) -->
+    <!-- 'T' horizontal bar & vertical stem -->
+    <path d="M 34 38 L 66 38 L 66 43 L 53 43 L 53 74 L 47 74 L 47 43 L 34 43 Z" fill="url(#goldGrad)"/>
+    <!-- 'J' interlocking graceful curve -->
+    <path d="M 58 45 L 64 45 L 64 68 C 64 77, 57 82, 48 82 C 40 82, 35 77, 35 72 L 40 72 C 40 75, 43 78, 48 78 C 54 78, 58 74, 58 67 Z" fill="url(#goldGrad)"/>
+
+    <!-- Delicate Flanking Diamond Stars -->
+    <polygon points="50,96 52,99 50,102 48,99" fill="url(#goldGrad)"/>
+    <polygon points="12,54 14,56 12,58 10,56" fill="url(#goldGrad)"/>
+    <polygon points="88,54 90,56 88,58 86,56" fill="url(#goldGrad)"/>
+  </g>
+
+  <!-- Group: Brand Typography (Right side: x=115 onwards) -->
+  <g transform="translate(115, 0)">
+    <!-- Sub-heading / Crest tagline -->
+    <text x="4" y="27" font-family="'Georgia', serif" font-size="8.5" font-weight="600" letter-spacing="0.32em" fill="#C49338" text-transform="uppercase">
+      ROYAL HERITAGE &bull; EST. 1994
+    </text>
+
+    <!-- Main Wordmark: TIRUPATI -->
+    <text x="2" y="66" font-family="'Cinzel', 'Georgia', serif" font-size="34" font-weight="700" letter-spacing="0.22em" fill="#2D211C">
+      TIRUPATI
+    </text>
+
+    <!-- Decorative Gold Divider with Center Diamond -->
+    <line x1="4" y1="74" x2="135" y2="74" stroke="url(#goldGrad)" stroke-width="1.2"/>
+    <polygon points="144,74 148,70 152,74 148,78" fill="url(#goldGrad)"/>
+    <line x1="161" y1="74" x2="292" y2="74" stroke="url(#goldGrad)" stroke-width="1.2"/>
+
+    <!-- Wordmark: JEWELLERS -->
+    <text x="4" y="93" font-family="'Cinzel', 'Georgia', serif" font-size="13" font-weight="600" letter-spacing="0.44em" fill="#C49338">
+      JEWELLERS
+    </text>
+
+    <!-- Quality Hallmark Assurance -->
+    <text x="175" y="93" font-family="'Georgia', serif" font-size="8" font-weight="400" letter-spacing="0.18em" fill="#74685F">
+      BIS 916 HALLMARKED
+    </text>
+  </g>
+</svg>
