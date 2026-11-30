@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import CategoryCard from '../components/CategoryCard';
 import { RingIcon } from '../components/JewelleryIllustrations';
-import { STORE_CONTACT } from '../utils/priceCalculator';
+import { STORE_CONTACT, resolveImageUrl } from '../utils/priceCalculator';
 import { useShopCMS } from '../context/ShopCMSContext';
 import { API_BASE } from '../config/api';
 import heroSlide1 from '../assets/hero-slide-1.jpg';
@@ -426,10 +426,20 @@ const Home = () => {
           <div className="col-span-1 lg:col-span-7 flex justify-center">
             <div className="relative w-full aspect-[3/2] rounded-xl sm:rounded-2xl overflow-hidden border border-[#DDD4C0] shadow-sm sm:shadow-lg bg-[#EEE2C9] group">
               <img
-                src={homepageConfig?.customDesign?.image || customDesignBoxImg}
+                src={
+                  homepageConfig?.customDesign?.image &&
+                  !homepageConfig.customDesign.image.startsWith('/src/')
+                    ? resolveImageUrl(homepageConfig.customDesign.image)
+                    : customDesignBoxImg
+                }
                 alt="Tirupati Jewellers Royal Bridal Jewellery Box Suite with Necklace, Bangles, Earrings, Ring and Gold Foil Branding"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                loading="lazy"
+                loading="eager"
+                onError={(e) => {
+                  if (e.currentTarget.src !== customDesignBoxImg) {
+                    e.currentTarget.src = customDesignBoxImg;
+                  }
+                }}
               />
             </div>
           </div>

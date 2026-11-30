@@ -42,7 +42,7 @@ const homepageConfigSchema = new mongoose.Schema(
         type: String,
         default: 'Have an ancestral heirloom or a bespoke jewellery dream? Bring your sketches, photos, or concepts directly to our master karigars in Behror for made-to-order handcrafted perfection.',
       },
-      image: { type: String, default: '/src/assets/custom-design-box.jpg' },
+      image: { type: String, default: '' },
       buttonText: { type: String, default: 'Inquire on WhatsApp' },
       whatsappText: { type: String, default: 'Hello Tirupati Jewellers, I have a custom jewellery design enquiry.' },
     },

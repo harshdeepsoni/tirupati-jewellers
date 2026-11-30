@@ -101,7 +101,7 @@ const DEFAULT_HOMEPAGE_CONFIG = {
     heading: 'Apna Design, Hamare Karigar',
     description:
       'Have an ancestral heirloom or a bespoke jewellery dream? Bring your sketches, photos, or concepts directly to our master karigars in Behror for made-to-order handcrafted perfection.',
-    image: '/src/assets/custom-design-box.jpg',
+    image: '',
     buttonText: 'Inquire on WhatsApp',
     whatsappText: 'Hello Tirupati Jewellers, I have a custom jewellery design enquiry.',
   },
