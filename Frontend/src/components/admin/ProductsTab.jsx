@@ -17,7 +17,7 @@ import {
   Image as ImageIcon,
   UploadCloud
 } from 'lucide-react';
-import { formatINR } from '../../utils/priceCalculator';
+import { formatINR, resolveImageUrl } from '../../utils/priceCalculator';
 import { API_BASE } from '../../config/api';
 
 const COMMON_CATEGORIES = [
@@ -247,6 +247,7 @@ const ProductsTab = ({ token }) => {
     setUploadingImage(true);
     try {
       const uploadData = new FormData();
+      uploadData.append('images', file);
       uploadData.append('image', file);
       uploadData.append('folder', formData.metal === 'Silver' ? 'silver-collection' : 'gold-collection');
 
@@ -256,19 +257,21 @@ const ProductsTab = ({ token }) => {
         body: uploadData,
       });
       const json = await res.json();
-      if (json.success && json.media?.url) {
-        const newUrl = json.media.url;
+      const uploadedUrl = json.url || (Array.isArray(json.media) ? json.media[0]?.url : json.media?.url) || json.mediaItem?.url;
+
+      if (json.success && uploadedUrl) {
         setFormData((prev) => ({
           ...prev,
-          images: prev.images ? `${prev.images}, ${newUrl}` : newUrl,
+          images: prev.images ? `${prev.images}, ${uploadedUrl}` : uploadedUrl,
         }));
       } else {
         alert(json.message || 'Image upload failed');
       }
     } catch (err) {
-      alert('Photo upload failed. You can also paste an image URL.');
+      alert('Photo upload failed: ' + (err.message || 'Please check your connection.'));
     } finally {
       setUploadingImage(false);
+      if (e.target) e.target.value = '';
     }
   };
 
@@ -421,7 +424,7 @@ const ProductsTab = ({ token }) => {
                     <td className="py-3 px-4">
                       {p.thumbnailImage || p.images?.[0] ? (
                         <img
-                          src={p.thumbnailImage || p.images[0]}
+                          src={resolveImageUrl(p.thumbnailImage || p.images[0])}
                           alt={p.name}
                           className="w-12 h-12 object-cover rounded-xl border border-[#DDD4C0] bg-white"
                         />
@@ -718,7 +721,7 @@ const ProductsTab = ({ token }) => {
                 {formData.images && (
                   <div className="mt-2 flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#DDD4C0]">
                     <img
-                      src={formData.images.split(',')[0].trim()}
+                      src={resolveImageUrl(formData.images.split(',')[0].trim())}
                       alt="Preview"
                       className="w-14 h-14 object-cover rounded-lg border border-[#DDD4C0]"
                     />

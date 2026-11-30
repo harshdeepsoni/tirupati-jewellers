@@ -11,6 +11,23 @@ export const STORE_CONTACT = {
 };
 
 /**
+ * Safely resolve relative uploaded images to the live backend server
+ */
+export const resolveImageUrl = (url) => {
+  if (!url) return '';
+  if (typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('/uploads/')) {
+    const backendBase = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
+    return `${backendBase}${trimmed}`;
+  }
+  return trimmed;
+};
+
+/**
  * Format number to Indian Currency string (₹)
  */
 export const formatINR = (amount) => {

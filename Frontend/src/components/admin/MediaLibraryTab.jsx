@@ -13,6 +13,7 @@ import {
   FileText
 } from 'lucide-react';
 import { API_BASE } from '../../config/api';
+import { resolveImageUrl } from '../../utils/priceCalculator';
 
 const FOLDERS = [
   { id: 'all', label: 'All Media' },
@@ -194,7 +195,7 @@ const MediaLibraryTab = ({ token }) => {
             >
               <div className="relative aspect-square bg-[#FAF7F0] overflow-hidden">
                 <img
-                  src={item.url}
+                  src={resolveImageUrl(item.url)}
                   alt={item.title || item.filename}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />

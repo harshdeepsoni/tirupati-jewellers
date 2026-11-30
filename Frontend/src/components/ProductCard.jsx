@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
+import { resolveImageUrl } from '../utils/priceCalculator';
 import { 
   NecklaceIcon, 
   RingIcon, 
@@ -63,7 +64,7 @@ const ProductCard = ({ product, illustrationType }) => {
         <Link to={`/product/${product.id}`} className="w-full h-full flex items-center justify-center p-5">
           {product.images && product.images.length > 0 && product.images[0] ? (
             <img
-              src={product.images[0]}
+              src={resolveImageUrl(product.images[0])}
               alt={product.name}
               className="w-full h-full object-contain p-2"
               onError={(e) => {

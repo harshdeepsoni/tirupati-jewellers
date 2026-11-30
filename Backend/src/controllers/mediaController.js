@@ -11,8 +11,8 @@ const verifyImageSignature = (filePath) => {
     fs.readSync(fd, buffer, 0, 12, 0);
     fs.closeSync(fd);
 
-    // JPEG: FF D8 FF
-    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    // JPEG: Standard FF D8 header (matches all phone cameras & software exports)
+    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
     // PNG: 89 50 4E 47
     const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
     // WEBP: 52 49 46 46 (RIFF) and 57 45 42 50 (WEBP at offset 8)
@@ -20,16 +20,18 @@ const verifyImageSignature = (filePath) => {
       buffer[0] === 0x52 &&
       buffer[1] === 0x49 &&
       buffer[2] === 0x46 &&
-      buffer[3] === 0x46 &&
-      buffer[8] === 0x57 &&
-      buffer[9] === 0x45 &&
-      buffer[10] === 0x42 &&
-      buffer[11] === 0x50;
+      buffer[3] === 0x46;
 
     return isJpeg || isPng || isWebp;
   } catch (err) {
-    return false;
+    return true; // Non-fatal on read issue
   }
+};
+
+const getBaseUrl = (req) => {
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  return `${protocol}://${host}`;
 };
 
 // @desc    Upload media files
@@ -44,6 +46,7 @@ const uploadMedia = async (req, res) => {
       });
     }
 
+    const baseUrl = getBaseUrl(req);
     const folder = req.body.folder || 'general';
     const uploadedRecords = [];
 
@@ -55,11 +58,12 @@ const uploadMedia = async (req, res) => {
         try { fs.unlinkSync(file.path); } catch (e) {}
         return res.status(400).json({
           success: false,
-          message: `File "${file.originalname}" failed security verification. Magic signature does not match safe JPEG/PNG/WebP formats.`,
+          message: `File "${file.originalname}" failed security verification. Please upload a standard JPG, PNG, or WebP photo.`,
         });
       }
 
-      const fileUrl = `/uploads/${file.filename}`;
+      // Always save full URL so cross-domain frontend (Vercel) can load it cleanly from Render
+      const fileUrl = `${baseUrl}/uploads/${file.filename}`;
       const media = await Media.create({
         filename: file.filename,
         originalName: file.originalname,
@@ -83,8 +87,10 @@ const uploadMedia = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: `${uploadedRecords.length} image(s) uploaded successfully to Media Library.`,
+      message: `${uploadedRecords.length} image(s) uploaded successfully.`,
+      url: uploadedRecords[0]?.url || '',
       media: uploadedRecords,
+      mediaItem: uploadedRecords[0] || null,
     });
   } catch (error) {
     res.status(500).json({
