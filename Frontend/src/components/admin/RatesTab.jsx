@@ -91,6 +91,31 @@ const RatesTab = ({ token }) => {
           Authorization: `Bearer ${token}`,
         },
       });
+
+      if (res.status === 404) {
+        // Fallback if Render backend hasn't re-deployed yet: trigger rate update which auto-broadcasts
+        const putRes = await fetch(`${API_BASE}/rates`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            gold: rates.gold,
+            silver: rates.silver,
+            makingCharges: rates.makingCharges || { gold: 12, silver: 15 },
+            disclaimer: rates.disclaimer,
+          }),
+        });
+        const putJson = await putRes.json();
+        if (putJson.success) {
+          alert("Live bhav broadcast triggered to all subscribers! (Tip: Also click 'Manual Deploy' on Render so the new dedicated endpoint is active)");
+        } else {
+          alert(putJson.message || "Broadcast failed.");
+        }
+        return;
+      }
+
       const json = await res.json();
       if (json.success) {
         alert(`Broadcast successful! Email sent to ${json.count || 0} subscriber(s).`);

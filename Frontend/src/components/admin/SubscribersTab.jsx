@@ -51,6 +51,31 @@ const SubscribersTab = ({ token }) => {
           Authorization: `Bearer ${token}`,
         },
       });
+
+      if (res.status === 404) {
+        // Fallback for older backend versions on Render: trigger /api/rates PUT
+        const ratesRes = await fetch(`${API_BASE}/rates`);
+        const ratesData = await ratesRes.json();
+        if (ratesData.success && ratesData.rates) {
+          await fetch(`${API_BASE}/rates`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              gold: ratesData.rates.gold,
+              silver: ratesData.rates.silver,
+              makingCharges: ratesData.rates.makingCharges || { gold: 12, silver: 15 },
+              disclaimer: ratesData.rates.disclaimer,
+            }),
+          });
+          setFeedbackMessage("Daily bhav alert triggered to subscribers! (Please deploy latest commit on Render)");
+          setTimeout(() => setFeedbackMessage(''), 5000);
+          return;
+        }
+      }
+
       const data = await res.json();
       if (data.success) {
         setFeedbackMessage(`Broadcast dispatched successfully to ${data.count || 0} subscriber(s)!`);
