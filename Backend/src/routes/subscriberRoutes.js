@@ -4,6 +4,7 @@ const {
   subscribeNewsletter,
   getAllSubscribers,
   deleteSubscriber,
+  broadcastDailyRates,
 } = require('../controllers/subscriberController');
 const { protectAdmin, requireRole } = require('../middleware/authMiddleware');
 const { publicFormLimiter } = require('../middleware/securityMiddleware');
@@ -13,6 +14,7 @@ router.post('/subscribe', publicFormLimiter, subscribeNewsletter);
 
 // Admin Management
 router.get('/', protectAdmin, requireRole('superadmin', 'manager'), getAllSubscribers);
+router.post('/broadcast-rates', protectAdmin, requireRole('superadmin', 'manager'), broadcastDailyRates);
 router.delete('/:id', protectAdmin, requireRole('superadmin', 'manager'), deleteSubscriber);
 
 module.exports = router;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Package, 
@@ -15,8 +16,11 @@ import {
   RefreshCw, 
   ExternalLink,
   Flame,
-  Users
+  Users,
+  ArrowLeft,
+  UserPlus
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 import DashboardTab from '../components/admin/DashboardTab';
 import ProductsTab from '../components/admin/ProductsTab';
@@ -61,6 +65,7 @@ const NAV_ITEMS = [
 ];
 
 const Admin = () => {
+  const { logout: authLogout } = useAuth();
   const [token, setToken] = useState(localStorage.getItem('tj_admin_token') || '');
   const [adminUser, setAdminUser] = useState(
     JSON.parse(localStorage.getItem('tj_admin_user') || 'null')
@@ -69,8 +74,8 @@ const Admin = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Login state
-  const [loginForm, setLoginForm] = useState({ username: 'admin', password: '' });
+  // Login state - clean empty fields by default, no prefilled credentials
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loadingLogin, setLoadingLogin] = useState(false);
@@ -106,16 +111,37 @@ const Admin = () => {
   const handleLogout = () => {
     setToken('');
     setAdminUser(null);
+    setLoginForm({ username: '', password: '' });
     localStorage.removeItem('tj_admin_token');
     localStorage.removeItem('tj_admin_user');
+    if (authLogout) {
+      authLogout();
+    }
   };
 
-  // IF NOT AUTHENTICATED -> RENDER LOGIN PORTAL
+  // IF NOT AUTHENTICATED -> RENDER CLEAN DUAL LOGIN/SIGNUP PORTAL
   if (!token) {
     return (
       <div className="min-h-screen bg-[#1C1614] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-[#241B18] rounded-3xl border border-[#3E2D26] shadow-2xl p-8 sm:p-10 text-left space-y-6">
           
+          {/* Quick Switcher: Store Owner Admin vs Customer Portal */}
+          <div className="grid grid-cols-2 p-1 bg-[#1C1614] rounded-2xl border border-[#3E2D26] text-xs font-semibold">
+            <button
+              type="button"
+              className="py-2.5 rounded-xl bg-[#C49338] text-[#1C1614] font-medium tracking-wide shadow-sm"
+            >
+              Store Owner Admin
+            </button>
+            <Link
+              to="/login"
+              className="py-2.5 rounded-xl text-[#A6978C] hover:text-[#FAF7F0] text-center tracking-wide transition-colors flex items-center justify-center gap-1.5"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Customer Login</span>
+            </Link>
+          </div>
+
           <div className="text-center space-y-2">
             <img
               src="/tirupati-gold-logo.png"
@@ -124,13 +150,13 @@ const Admin = () => {
             />
             <div className="inline-flex items-center gap-1.5 text-[11px] font-sans tracking-widest text-[#C49338] uppercase font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Tirupati Jewellers Admin</span>
+              <span>Tirupati Jewellers Super Admin</span>
             </div>
             <h1 className="font-serif text-2xl text-[#FAF7F0] font-normal">
               Store Owner Sign In
             </h1>
             <p className="text-xs text-[#A6978C]">
-              Sign in to manage inventory, visitor insights, and customer enquiries
+              Sign in to manage catalogue, daily bullion bhav, and customer alerts
             </p>
           </div>
 
@@ -140,37 +166,39 @@ const Admin = () => {
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} autoComplete="off" className="space-y-4">
             <div>
               <label className="block text-[11px] font-medium tracking-wide uppercase text-[#D0C4BA] mb-1.5">
-                Username
+                Admin Username
               </label>
               <div className="relative">
                 <User className="w-4 h-4 text-[#8C7E72] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
+                  autoComplete="off"
                   value={loginForm.username}
                   onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                  placeholder="admin"
-                  className="w-full pl-10 pr-4 py-2.5 bg-[#1C1614] border border-[#3E2D26] rounded-xl text-sm text-[#FAF7F0] focus:outline-none focus:border-[#C49338]"
+                  placeholder="Enter admin username"
+                  className="w-full pl-10 pr-4 py-2.5 bg-[#1C1614] border border-[#3E2D26] rounded-xl text-sm text-[#FAF7F0] placeholder:text-[#5A473E] focus:outline-none focus:border-[#C49338]"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-[11px] font-medium tracking-wide uppercase text-[#D0C4BA] mb-1.5">
-                Password
+                Admin Password
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-[#8C7E72] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  autoComplete="new-password"
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 bg-[#1C1614] border border-[#3E2D26] rounded-xl text-sm text-[#FAF7F0] focus:outline-none focus:border-[#C49338]"
+                  placeholder="Enter admin password"
+                  className="w-full pl-10 pr-10 py-2.5 bg-[#1C1614] border border-[#3E2D26] rounded-xl text-sm text-[#FAF7F0] placeholder:text-[#5A473E] focus:outline-none focus:border-[#C49338]"
                 />
                 <button
                   type="button"
@@ -192,9 +220,36 @@ const Admin = () => {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-[#3E2D26] text-center text-[11px] text-[#A6978C] space-y-1">
-            <p>Default Username: <span className="font-mono text-[#E8DFC8]">admin</span></p>
-            <p>Password: <span className="font-mono text-[#E8DFC8]">admin@tirupati2026</span></p>
+          {/* Customer Portal & Store Navigation Options */}
+          <div className="pt-4 border-t border-[#3E2D26] space-y-2.5 text-center">
+            <p className="text-[11px] text-[#A6978C]">Looking for customer account options?</p>
+            <div className="flex items-center justify-center gap-3 text-xs">
+              <Link
+                to="/login"
+                className="text-[#C49338] hover:underline inline-flex items-center gap-1 font-medium"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span>Customer Sign In</span>
+              </Link>
+              <span className="text-[#5A473E]">•</span>
+              <Link
+                to="/signup"
+                className="text-[#C49338] hover:underline inline-flex items-center gap-1 font-medium"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Sign Up (Register)</span>
+              </Link>
+            </div>
+
+            <div className="pt-2">
+              <Link
+                to="/"
+                className="text-[11px] text-[#8C7E72] hover:text-[#FAF7F0] transition-colors inline-flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Return to Public Website</span>
+              </Link>
+            </div>
           </div>
 
         </div>

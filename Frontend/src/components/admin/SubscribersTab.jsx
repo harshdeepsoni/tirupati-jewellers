@@ -17,6 +17,7 @@ import { API_BASE } from '../../config/api';
 const SubscribersTab = ({ token }) => {
   const [subscribers, setSubscribers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [broadcasting, setBroadcasting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [deletingId, setDeletingId] = useState(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -37,6 +38,30 @@ const SubscribersTab = ({ token }) => {
       console.warn('Failed to fetch subscribers');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleBroadcastRates = async () => {
+    if (!window.confirm("Broadcast today's live Gold & Silver bhav email to all subscribers now?")) return;
+    setBroadcasting(true);
+    try {
+      const res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setFeedbackMessage(`Broadcast dispatched successfully to ${data.count || 0} subscriber(s)!`);
+        setTimeout(() => setFeedbackMessage(''), 5000);
+      } else {
+        alert(data.message || 'Broadcast failed.');
+      }
+    } catch (err) {
+      alert('Failed to send broadcast email.');
+    } finally {
+      setBroadcasting(false);
     }
   };
 
@@ -85,14 +110,26 @@ const SubscribersTab = ({ token }) => {
           </p>
         </div>
 
-        <button
-          onClick={fetchSubscribers}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-[#FAF7F0] border border-[#DDD4C0] rounded-xl text-xs font-medium text-[#2D211C] hover:bg-[#F0E7D6] transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            onClick={handleBroadcastRates}
+            disabled={broadcasting}
+            title="Send daily bullion rate alert to all subscribers now"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#193C32] hover:bg-[#132F27] text-white rounded-xl text-xs font-semibold tracking-wide transition-colors cursor-pointer shadow-xs"
+          >
+            {broadcasting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-[#C49338]" />}
+            <span>{broadcasting ? 'Sending...' : 'Broadcast Rates Now'}</span>
+          </button>
+
+          <button
+            onClick={fetchSubscribers}
+            disabled={loading}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#FAF7F0] border border-[#DDD4C0] rounded-xl text-xs font-medium text-[#2D211C] hover:bg-[#F0E7D6] transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {feedbackMessage && (

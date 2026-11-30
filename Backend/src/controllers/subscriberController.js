@@ -120,8 +120,39 @@ const deleteSubscriber = async (req, res) => {
   }
 };
 
+// @desc    Manually broadcast current daily rates to subscribers (Admin)
+// @route   POST /api/subscribers/broadcast-rates
+// @access  Protected (Admin)
+const broadcastDailyRates = async (req, res) => {
+  try {
+    const Rate = require('../models/Rate');
+    const { notifySubscribersDailyRates } = require('../utils/notificationService');
+
+    const rateDoc = await Rate.findOne().sort({ createdAt: -1 });
+    if (!rateDoc) {
+      return res.status(404).json({ success: false, message: 'No live rate record found.' });
+    }
+
+    const result = await notifySubscribersDailyRates(rateDoc);
+    await logActivity(req, 'RATE_MANUAL_BROADCAST', 'Daily Rates Alert Broadcast', {
+      recipients: result.count || 0,
+      status: result.success ? 'success' : 'failed',
+    });
+
+    res.json({
+      success: true,
+      count: result.count || 0,
+      message: `Daily bullion rate broadcast successfully dispatched to ${result.count || 0} subscriber(s).`,
+      result,
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   subscribeNewsletter,
   getAllSubscribers,
   deleteSubscriber,
+  broadcastDailyRates,
 };

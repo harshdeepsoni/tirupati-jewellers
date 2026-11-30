@@ -401,15 +401,24 @@ const notifySubscribersDailyRates = async (rates) => {
 
     const transporter = createTransporter();
 
+    let deliveredCount = 0;
     if (transporter) {
-      await transporter.sendMail({
-        from: `"${storeName}" <${process.env.SMTP_USER}>`,
-        replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
-        bcc: emailList,
-        subject: emailSubject,
-        html: emailHtml,
-      });
-      console.log(`[NotificationService] Daily rates email dispatched to ${emailList.length} subscribers.`);
+      for (const email of emailList) {
+        try {
+          await transporter.sendMail({
+            from: `"${storeName}" <${process.env.SMTP_USER}>`,
+            replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
+            to: email,
+            subject: emailSubject,
+            html: emailHtml,
+          });
+          deliveredCount++;
+          console.log(`[NotificationService] Daily rates email dispatched to: ${email}`);
+        } catch (mailErr) {
+          console.error(`[NotificationService] Error sending rate email to ${email}:`, mailErr.message);
+        }
+      }
+      console.log(`[NotificationService] Daily rates email broadcast finished: ${deliveredCount}/${emailList.length} sent.`);
     } else {
       console.log(`\n======================================================`);
       console.log(`[SIMULATED EMAIL BROADCAST - DAILY BULLION RATES]`);
@@ -426,7 +435,7 @@ const notifySubscribersDailyRates = async (rates) => {
       { lastRateNotificationAt: new Date() }
     );
 
-    return { success: true, count: emailList.length };
+    return { success: true, count: transporter ? deliveredCount : emailList.length };
   } catch (error) {
     console.error('[NotificationService DailyRates Error]:', error.message);
     return { success: false, error: error.message };
@@ -452,15 +461,24 @@ const notifySubscribersNewProduct = async (product) => {
 
     const transporter = createTransporter();
 
+    let deliveredCount = 0;
     if (transporter) {
-      await transporter.sendMail({
-        from: `"${storeName}" <${process.env.SMTP_USER}>`,
-        replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
-        bcc: emailList,
-        subject: emailSubject,
-        html: emailHtml,
-      });
-      console.log(`[NotificationService] New product alert dispatched to ${emailList.length} subscribers.`);
+      for (const email of emailList) {
+        try {
+          await transporter.sendMail({
+            from: `"${storeName}" <${process.env.SMTP_USER}>`,
+            replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
+            to: email,
+            subject: emailSubject,
+            html: emailHtml,
+          });
+          deliveredCount++;
+          console.log(`[NotificationService] New product alert dispatched to: ${email}`);
+        } catch (mailErr) {
+          console.error(`[NotificationService] Error sending product alert to ${email}:`, mailErr.message);
+        }
+      }
+      console.log(`[NotificationService] New product broadcast finished: ${deliveredCount}/${emailList.length} sent.`);
     } else {
       console.log(`\n======================================================`);
       console.log(`[SIMULATED EMAIL BROADCAST - NEW JEWELLERY ARRIVAL]`);

@@ -7,7 +7,9 @@ import {
   ShieldCheck, 
   History,
   AlertCircle,
-  Hammer
+  Hammer,
+  Send,
+  Mail
 } from 'lucide-react';
 import { useShopCMS } from '../../context/ShopCMSContext';
 import { API_BASE } from '../../config/api';
@@ -17,6 +19,7 @@ const RatesTab = ({ token }) => {
   const [rates, setRates] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [broadcasting, setBroadcasting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
 
   const fetchRates = async () => {
@@ -60,9 +63,14 @@ const RatesTab = ({ token }) => {
       const json = await res.json();
       if (json.success) {
         setRates(json.rates);
-        setSuccessMsg("Showroom Gold & Silver bhav successfully updated across the website!");
+        const count = json.broadcast?.count || 0;
+        setSuccessMsg(
+          count > 0
+            ? `Bhav updated & alert email sent to ${count} subscriber(s)!`
+            : "Showroom bhav successfully published across the website!"
+        );
         refetchCMS();
-        setTimeout(() => setSuccessMsg(''), 4000);
+        setTimeout(() => setSuccessMsg(''), 5000);
       } else {
         alert(json.message || 'Update failed');
       }
@@ -70,6 +78,29 @@ const RatesTab = ({ token }) => {
       alert('Error updating rates');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleManualBroadcast = async () => {
+    if (!window.confirm("Broadcast today's live Gold & Silver bhav to all active subscribers right now?")) return;
+    setBroadcasting(true);
+    try {
+      const res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const json = await res.json();
+      if (json.success) {
+        alert(`Broadcast successful! Email sent to ${json.count || 0} subscriber(s).`);
+      } else {
+        alert(json.message || 'Broadcast failed.');
+      }
+    } catch (err) {
+      alert('Failed to send broadcast email.');
+    } finally {
+      setBroadcasting(false);
     }
   };
 
@@ -91,16 +122,26 @@ const RatesTab = ({ token }) => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {successMsg && (
             <span className="text-xs font-medium text-emerald-800 bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-300">
               {successMsg}
             </span>
           )}
           <button
+            type="button"
+            onClick={handleManualBroadcast}
+            disabled={broadcasting}
+            title="Broadcast live rates to all subscribers now"
+            className="px-4 py-2.5 bg-[#FAF7F0] hover:bg-[#F0E7D6] text-[#2D211C] border border-[#DDD4C0] font-sans text-xs tracking-wider uppercase font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+          >
+            {broadcasting ? <RefreshCw className="w-4 h-4 animate-spin text-[#C49338]" /> : <Send className="w-4 h-4 text-[#C49338]" />}
+            <span>{broadcasting ? 'Broadcasting...' : 'Broadcast Rates'}</span>
+          </button>
+          <button
             onClick={handleSave}
             disabled={saving}
-            className="px-6 py-2.5 bg-[#1A3025] hover:bg-[#132419] text-[#E8DFC8] font-sans text-xs tracking-wider uppercase font-semibold rounded-xl shadow-md transition-all flex items-center gap-2"
+            className="px-6 py-2.5 bg-[#1A3025] hover:bg-[#132419] text-[#E8DFC8] font-sans text-xs tracking-wider uppercase font-semibold rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer"
           >
             {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             <span>Publish Live Bhav</span>
