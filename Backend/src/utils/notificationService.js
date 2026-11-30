@@ -7,15 +7,29 @@ const createTransporter = () => {
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
 
-  if (host && user && pass) {
+  if (user && pass) {
+    if ((host && host.includes('gmail')) || (user && user.includes('gmail.com'))) {
+      return nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user, pass },
+        tls: { rejectUnauthorized: false },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
+      });
+    }
+
     return nodemailer.createTransport({
-      host,
+      host: host || 'smtp.gmail.com',
       port: parseInt(process.env.SMTP_PORT) || 587,
       secure: parseInt(process.env.SMTP_PORT) === 465,
       auth: { user, pass },
       tls: {
         rejectUnauthorized: false,
       },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
   }
   return null;
@@ -219,100 +233,211 @@ const notifyCustomerLogin = async (user, loginDetails = {}) => {
  * 2. Broadcast Today's Live Bullion Bhav to All Subscribed Customers
  */
 const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientUrl) => {
-  const storeName = optStoreName || process.env.STORE_NAME || 'TIRUPATI JEWELLERS';
+  const storeName = optStoreName || process.env.STORE_NAME || 'Tirupati Jewellers';
   const storeLocation = optStoreLoc || process.env.STORE_LOCATION || 'Azad Chowk, Main Market, Behror, Alwar, Rajasthan - 301701';
-  const clientUrl = optClientUrl || process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = optClientUrl || process.env.CLIENT_URL || 'https://tirupatijewellers.online';
+  const storePhone = process.env.STORE_PHONE || '9928321236';
 
   const gold24k = rates.gold?.['24K']?.ratePerGram ? rates.gold['24K'].ratePerGram * 10 : 78500;
   const gold22k = rates.gold?.['22K']?.ratePerGram ? rates.gold['22K'].ratePerGram * 10 : 72500;
   const gold18k = rates.gold?.['18K']?.ratePerGram ? rates.gold['18K'].ratePerGram * 10 : 59100;
   const silver999 = rates.silver?.['999']?.ratePerKg ? rates.silver['999'].ratePerKg : 94500;
+  const silver925 = rates.silver?.['925']?.ratePerKg ? rates.silver['925'].ratePerKg : 87500;
+  const makingGold = rates.makingCharges?.gold || 12;
+  const makingSilver = rates.makingCharges?.silver || 15;
   const lastUpdated = rates.lastUpdatedText || 'Today, Live Market Rate';
 
-  return `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <style>
-        body { font-family: 'Georgia', serif; background-color: #FAF7F0; margin: 0; padding: 20px; color: #2D211C; }
-        .container { max-width: 600px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E8DEC8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-        .header { background: #193C32; padding: 28px 20px; text-align: center; color: #FAF7F0; }
-        .brand { font-size: 24px; letter-spacing: 2px; font-weight: normal; margin: 0; color: #E8DFC8; }
-        .subhead { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #C49338; margin-top: 6px; font-family: sans-serif; }
-        .content { padding: 28px 24px; text-align: center; }
-        .title { font-size: 20px; margin-bottom: 6px; color: #2D211C; font-weight: normal; }
-        .subtitle { font-size: 12px; color: #74685F; font-family: sans-serif; margin-bottom: 24px; }
-        .rate-grid { display: table; width: 100%; margin-bottom: 24px; }
-        .rate-row { display: table-row; }
-        .rate-card { display: table-cell; width: 50%; padding: 12px; vertical-align: top; }
-        .card-inner { background: #FAF7F0; border: 1px solid #EEE2C9; border-radius: 8px; padding: 16px; text-align: center; }
-        .rate-label { font-size: 11px; font-family: sans-serif; text-transform: uppercase; letter-spacing: 1px; color: #74685F; margin-bottom: 4px; }
-        .rate-price { font-size: 22px; font-weight: bold; color: #193C32; }
-        .rate-unit { font-size: 10px; color: #74685F; font-family: sans-serif; margin-top: 4px; }
-        .cta-btn { display: inline-block; background: #193C32; color: #FAF7F0 !important; text-decoration: none; padding: 12px 28px; border-radius: 6px; font-family: sans-serif; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; font-weight: bold; margin-top: 10px; }
-        .footer { background: #2C1E19; padding: 20px; text-align: center; font-size: 11px; color: #A6978C; font-family: sans-serif; }
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <div class="header">
-          <h1 class="brand">${storeName}</h1>
-          <div class="subhead">${storeLocation}</div>
-        </div>
-        <div class="content">
-          <h2 class="title">Today's Official Bullion Benchmark</h2>
-          <div class="subtitle">Standard 10 Gram (Tola) Rates · ${lastUpdated}</div>
+  const dateStr = new Date().toLocaleDateString('hi-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  const whatsappUrl = `https://wa.me/91${storePhone}?text=${encodeURIComponent("Namaste Tirupati Jewellers, I would like to enquire about today's live bullion rates and jewellery designs.")}`;
+
+  return `<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>दैनिक स्वर्ण व रजत भाव - ${storeName}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #FAF7F0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #2D211C; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F0; padding: 25px 12px 45px 12px;">
+    <tr>
+      <td align="center">
+        <!-- Main Email Card -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E8DEC8; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.06);">
           
-          <div class="rate-grid">
-            <div class="rate-row">
-              <div class="rate-card">
-                <div class="card-inner">
-                  <div class="rate-label">24K Pure Gold (99.9%)</div>
-                  <div class="rate-price">${formatINR(gold24k)}</div>
-                  <div class="rate-unit">per 10 grams (Tola)</div>
-                </div>
-              </div>
-              <div class="rate-card">
-                <div class="card-inner">
-                  <div class="rate-label">22K Hallmark Gold (916)</div>
-                  <div class="rate-price" style="color: #C49338;">${formatINR(gold22k)}</div>
-                  <div class="rate-unit">BIS 916 Hallmark Standard</div>
-                </div>
-              </div>
-            </div>
-            <div class="rate-row">
-              <div class="rate-card">
-                <div class="card-inner">
-                  <div class="rate-label">18K Studded Jewellery</div>
-                  <div class="rate-price">${formatINR(gold18k)}</div>
-                  <div class="rate-unit">per 10 grams</div>
-                </div>
-              </div>
-              <div class="rate-card">
-                <div class="card-inner">
-                  <div class="rate-label">Fine Silver (99.9% Pure)</div>
-                  <div class="rate-price">${formatINR(silver999)}</div>
-                  <div class="rate-unit">per 1 Kilogram</div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <!-- 1. LUXURY ROYAL GREEN BRAND HEADER -->
+          <tr>
+            <td style="background-color: #193C32; padding: 34px 24px 26px 24px; text-align: center;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <div style="font-size: 24px; line-height: 1; margin-bottom: 8px;">👑</div>
+                    <h1 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #FAF7F0; text-transform: uppercase;">
+                      ${storeName}
+                    </h1>
+                    <div style="margin-top: 6px; font-size: 10px; font-weight: 600; letter-spacing: 2.5px; color: #C49338; text-transform: uppercase;">
+                      BIS 916 HALLMARK LUXURY • BEHROR (ALWAR)
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Gold Gradient Accent Divider -->
+          <tr>
+            <td style="height: 4px; background: linear-gradient(90deg, #9C7126 0%, #C49338 50%, #E5C378 100%);"></td>
+          </tr>
 
-          <p style="font-size: 12px; color: #74685F; font-family: sans-serif;">
-            Rates are updated live by our showroom karigars. Visit our showroom in Azad Chowk, Main Market, Behror or explore the latest collections online.
-          </p>
+          <!-- 2. BODY CONTENT -->
+          <tr>
+            <td style="padding: 32px 28px 24px 28px; background-color: #FFFFFF;">
+              
+              <!-- Badge: Live Showroom Benchmark -->
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom: 16px;">
+                <tr>
+                  <td style="background-color: #F0E7D6; border: 1px solid #DDD4C0; border-radius: 20px; padding: 5px 14px;">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #193C32;">
+                      ✨ दैनिक स्वर्ण व रजत भाव • ${dateStr}
+                    </span>
+                  </td>
+                </tr>
+              </table>
 
-          <a href="${clientUrl}" class="cta-btn">View Jewellery Collections</a>
-        </div>
-        <div class="footer">
-          © ${new Date().getFullYear()} ${storeName} · Azad Chowk, Main Market, Behror, Alwar, Rajasthan - 301701<br>
-          You are receiving this daily update because you subscribed on our website.
-        </div>
-      </div>
-    </body>
-    </html>
-  `;
+              <!-- Salutation -->
+              <h2 style="margin: 0 0 10px 0; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; color: #193C32;">
+                नमस्ते! आज के आधिकारिक शो-रूम भाव
+              </h2>
+              <p style="margin: 0 0 24px 0; font-size: 13px; line-height: 1.6; color: #5A4F46;">
+                तिरुपति ज्वेलर्स, बहरोड़ द्वारा आज का सत्यापित 10 ग्राम (तोला) स्वर्ण व प्रति किलोग्राम रजत भाव निम्नलिखित है (${lastUpdated}):
+              </p>
+
+              <!-- 3. RATES CARDS TABLE -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+                
+                <!-- Gold 24K and Gold 22K (Row 1) -->
+                <tr>
+                  <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">24K शुद्ध सोना (99.9%)</div>
+                    <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(gold24k)}</div>
+                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">शुद्ध बुलियन बार / गिन्नी</div>
+                  </td>
+                  <td width="4%"></td>
+                  <td width="48%" valign="top" style="background-color: #FFFDF9; border: 2px solid #C49338; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #C49338; text-transform: uppercase;">★ 22K हॉलमार्क (916)</div>
+                    <div style="font-size: 25px; font-weight: 800; color: #C49338; margin: 8px 0 2px 0;">${formatINR(gold22k)}</div>
+                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 700;">मानक आभूषण निर्माण</div>
+                  </td>
+                </tr>
+
+                <tr><td height="12" colspan="3"></td></tr>
+
+                <!-- Gold 18K and Silver 999 (Row 2) -->
+                <tr>
+                  <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">18K स्टडेड सोना (75%)</div>
+                    <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(gold18k)}</div>
+                    <div style="font-size: 11px; color: #74685F;">प्रति 10 ग्राम (तोला)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">डायमंड व मॉडर्न डिज़ाइन्स</div>
+                  </td>
+                  <td width="4%"></td>
+                  <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">999 शुद्ध चांदी (फाइन)</div>
+                    <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(silver999)}</div>
+                    <div style="font-size: 11px; color: #74685F;">प्रति 1 किलोग्राम (${formatINR(silver999 / 100)} / 10g)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #C49338; font-weight: 600;">सिक्के, सिल्ली व मूर्तियां</div>
+                  </td>
+                </tr>
+
+                <tr><td height="12" colspan="3"></td></tr>
+
+                <!-- Silver 925 and Making Charges (Row 3) -->
+                <tr>
+                  <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">925 स्टर्लिंग चांदी</div>
+                    <div style="font-size: 24px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${formatINR(silver925)}</div>
+                    <div style="font-size: 11px; color: #74685F;">प्रति 1 किलोग्राम (${formatINR(silver925 / 100)} / 10g)</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #74685F;">पायल, कड़े व आभूषण</div>
+                  </td>
+                  <td width="4%"></td>
+                  <td width="48%" valign="top" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px 14px; text-align: center;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #74685F; text-transform: uppercase;">कारीगरी (Making Charges)</div>
+                    <div style="font-size: 22px; font-weight: 800; color: #193C32; margin: 8px 0 2px 0;">${makingGold}% <span style="font-size: 14px; font-weight: 400; color: #74685F;">/</span> ${makingSilver}%</div>
+                    <div style="font-size: 11px; color: #74685F;">स्वर्ण ${makingGold}% • रजत ${makingSilver}%</div>
+                    <div style="margin-top: 6px; font-size: 10px; color: #193C32; font-weight: 600;">हस्तनिर्मित राजस्थानी कारीगरी</div>
+                  </td>
+                </tr>
+
+              </table>
+
+              <!-- 4. TRUST & AUTHENTICITY ASSURANCE -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; padding: 18px; margin-bottom: 26px;">
+                <tr>
+                  <td>
+                    <div style="font-size: 12px; font-weight: 700; color: #193C32; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">
+                      🛡️ तिरुपति ज्वेलर्स शुद्धता की गारंटी
+                    </div>
+                    <div style="font-size: 12px; line-height: 1.7; color: #5A4F46;">
+                      ✓ <strong>100% BIS 916 हॉलमार्क</strong> लेजर HUID प्रमाणित आभूषण<br>
+                      ✓ <strong>सटीक डिजिटल इलेक्ट्रॉनिक तुलाई</strong> का पूर्ण भरोसा<br>
+                      ✓ <strong>आजीवन कारीगरी व पॉलिशिंग</strong> की निःशुल्क सुविधा
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- 5. CALL TO ACTION BUTTONS -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 12px;">
+                <tr>
+                  <td align="center" style="padding-bottom: 12px;">
+                    <a href="${clientUrl}/gold" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #193C32; color: #FAF7F0 !important; text-decoration: none; padding: 14px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; box-sizing: border-box; box-shadow: 0 4px 12px rgba(25,60,50,0.25);">
+                      ✨ नई ज्वेलरी डिज़ाइन्स देखें
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <a href="${whatsappUrl}" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #25D366; color: #FFFFFF !important; text-decoration: none; padding: 13px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: center; box-sizing: border-box;">
+                      💬 व्हाट्सएप पर पूछताछ या बुकिंग करें
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- 6. FOOTER -->
+          <tr>
+            <td style="background-color: #1C1614; color: #A6978C; padding: 26px 20px; text-align: center; font-size: 11px; line-height: 1.6;">
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 14px; color: #FAF7F0; font-weight: 600; letter-spacing: 1px; margin-bottom: 4px;">
+                ${storeName}
+              </div>
+              <div style="color: #C49338; font-weight: 600; margin-bottom: 6px;">
+                ${storeLocation}
+              </div>
+              <div style="color: #74685F;">
+                फ़ोन / व्हाट्सएप: +91 ${storePhone} • ईमेल: tirupatijewellers45@gmail.com
+              </div>
+              <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #2C1E19; color: #5A473E; font-size: 10px;">
+                यह आधिकारिक दैनिक भाव ईमेल आपको इसलिए भेजा गया है क्योंकि आपने tirupatijewellers.online पर सदस्यता ली है।
+              </div>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 };
 
 /**
@@ -395,8 +520,8 @@ const notifySubscribersDailyRates = async (rates) => {
     }
 
     const emailList = activeSubscribers.map((s) => s.email);
-    const storeName = process.env.STORE_NAME || 'TIRUPATI JEWELLERS';
-    const emailSubject = `✨ Today's Live Gold & Silver Bhav – ${storeName}, Behror`;
+    const storeName = process.env.STORE_NAME || 'Tirupati Jewellers';
+    const emailSubject = `👑 दैनिक स्वर्ण व रजत भाव • ${storeName}, Behror`;
     const emailHtml = generateDailyRateEmailHtml(rates);
 
     const transporter = createTransporter();
@@ -406,7 +531,7 @@ const notifySubscribersDailyRates = async (rates) => {
       for (const email of emailList) {
         try {
           await transporter.sendMail({
-            from: `"${storeName}" <${process.env.SMTP_USER}>`,
+            from: `"${storeName}, Behror" <${process.env.SMTP_USER}>`,
             replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
             to: email,
             subject: emailSubject,

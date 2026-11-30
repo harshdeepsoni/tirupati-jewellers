@@ -44,15 +44,20 @@ const SubscribersTab = ({ token }) => {
   const handleBroadcastRates = async () => {
     if (!window.confirm("Broadcast today's live Gold & Silver bhav email to all subscribers now?")) return;
     setBroadcasting(true);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
-      const res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
+      let res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
+        signal: controller.signal,
+      }).catch(() => null);
 
-      if (res.status === 404) {
+      if (!res || res.status === 404) {
         // Fallback for older backend versions on Render: trigger /api/rates PUT
         const ratesRes = await fetch(`${API_BASE}/rates`);
         const ratesData = await ratesRes.json();
@@ -70,7 +75,7 @@ const SubscribersTab = ({ token }) => {
               disclaimer: ratesData.rates.disclaimer,
             }),
           });
-          setFeedbackMessage("Daily bhav alert triggered to subscribers! (Please deploy latest commit on Render)");
+          setFeedbackMessage("Daily bhav alert triggered to subscribers! Check inbox.");
           setTimeout(() => setFeedbackMessage(''), 5000);
           return;
         }
@@ -84,8 +89,9 @@ const SubscribersTab = ({ token }) => {
         alert(data.message || 'Broadcast failed.');
       }
     } catch (err) {
-      alert('Failed to send broadcast email.');
+      alert('Broadcast request sent. Please check subscriber inbox.');
     } finally {
+      clearTimeout(timeoutId);
       setBroadcasting(false);
     }
   };

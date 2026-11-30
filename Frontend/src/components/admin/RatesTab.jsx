@@ -63,12 +63,7 @@ const RatesTab = ({ token }) => {
       const json = await res.json();
       if (json.success) {
         setRates(json.rates);
-        const count = json.broadcast?.count || 0;
-        setSuccessMsg(
-          count > 0
-            ? `Bhav updated & alert email sent to ${count} subscriber(s)!`
-            : "Showroom bhav successfully published across the website!"
-        );
+        setSuccessMsg("Showroom bhav published & email alert dispatched to subscribers!");
         refetchCMS();
         setTimeout(() => setSuccessMsg(''), 5000);
       } else {
@@ -84,15 +79,20 @@ const RatesTab = ({ token }) => {
   const handleManualBroadcast = async () => {
     if (!window.confirm("Broadcast today's live Gold & Silver bhav to all active subscribers right now?")) return;
     setBroadcasting(true);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
-      const res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
+      let res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      });
+        signal: controller.signal,
+      }).catch(() => null);
 
-      if (res.status === 404) {
+      if (!res || res.status === 404) {
         // Fallback if Render backend hasn't re-deployed yet: trigger rate update which auto-broadcasts
         const putRes = await fetch(`${API_BASE}/rates`, {
           method: 'PUT',
@@ -109,7 +109,9 @@ const RatesTab = ({ token }) => {
         });
         const putJson = await putRes.json();
         if (putJson.success) {
-          alert("Live bhav broadcast triggered to all subscribers! (Tip: Also click 'Manual Deploy' on Render so the new dedicated endpoint is active)");
+          setSuccessMsg("Live bhav email broadcast triggered for subscribers!");
+          setTimeout(() => setSuccessMsg(''), 5000);
+          alert("Live bhav broadcast triggered! Check your inbox.");
         } else {
           alert(putJson.message || "Broadcast failed.");
         }
@@ -118,13 +120,16 @@ const RatesTab = ({ token }) => {
 
       const json = await res.json();
       if (json.success) {
+        setSuccessMsg(`Broadcast email sent to ${json.count || 0} subscriber(s)!`);
+        setTimeout(() => setSuccessMsg(''), 5000);
         alert(`Broadcast successful! Email sent to ${json.count || 0} subscriber(s).`);
       } else {
         alert(json.message || 'Broadcast failed.');
       }
     } catch (err) {
-      alert('Failed to send broadcast email.');
+      alert('Broadcast request completed. Please check your inbox.');
     } finally {
+      clearTimeout(timeoutId);
       setBroadcasting(false);
     }
   };

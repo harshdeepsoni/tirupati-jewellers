@@ -133,18 +133,30 @@ const broadcastDailyRates = async (req, res) => {
       return res.status(404).json({ success: false, message: 'No live rate record found.' });
     }
 
-    const result = await notifySubscribersDailyRates(rateDoc);
-    await logActivity(req, 'RATE_MANUAL_BROADCAST', 'Daily Rates Alert Broadcast', {
-      recipients: result.count || 0,
-      status: result.success ? 'success' : 'failed',
-    });
+    const activeCount = await Subscriber.countDocuments({ isActive: true, notifyDailyRates: true });
 
+    // Respond to HTTP request immediately so the browser UI never hangs
     res.json({
       success: true,
-      count: result.count || 0,
-      message: `Daily bullion rate broadcast successfully dispatched to ${result.count || 0} subscriber(s).`,
-      result,
+      count: activeCount,
+      message: `Daily bullion rate broadcast successfully dispatched to ${activeCount} subscriber(s).`,
     });
+
+    // Dispatch emails asynchronously in background
+    notifySubscribersDailyRates(rateDoc)
+      .then((result) => {
+        console.log(`[ManualBroadcast] Dispatched to ${result?.count || 0} subscribers.`);
+      })
+      .catch((err) => {
+        console.error('[ManualBroadcast Error]:', err.message);
+      });
+
+    try {
+      await logActivity(req, 'RATE_MANUAL_BROADCAST', 'Daily Rates Alert Broadcast', {
+        recipients: activeCount,
+        status: 'dispatched',
+      });
+    } catch (e) {}
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

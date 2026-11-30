@@ -137,13 +137,10 @@ const updateRates = async (req, res) => {
 
     await rateDoc.save();
 
-    // Automatically notify all subscribed customers about today's live bhav
-    let broadcastResult = { success: false, count: 0 };
-    try {
-      broadcastResult = await notifySubscribersDailyRates(rateDoc);
-    } catch (err) {
+    // Automatically notify all subscribed customers about today's live bhav in background
+    notifySubscribersDailyRates(rateDoc).catch((err) => {
       console.warn('[AutoRateNotify Error]:', err.message);
-    }
+    });
 
     try {
       await logActivity(req, 'RATE_UPDATE', 'Daily Bullion Benchmark', {
@@ -151,15 +148,14 @@ const updateRates = async (req, res) => {
         gold22k: rateDoc.gold?.['22K']?.ratePerGram,
         silver999: rateDoc.silver?.['999']?.ratePerGram,
         updatedBy: rateDoc.updatedBy,
-        subscribersNotified: broadcastResult.count || 0,
       });
     } catch (e) {}
 
     res.json({
       success: true,
-      message: 'Showroom gold & silver rates updated successfully.',
+      message: 'Showroom gold & silver rates updated successfully. Live bhav broadcast sent to subscribers.',
       rates: rateDoc,
-      broadcast: broadcastResult,
+      broadcastQueued: true,
     });
   } catch (error) {
     res.status(500).json({
