@@ -248,7 +248,6 @@ const ProductsTab = ({ token }) => {
     try {
       const uploadData = new FormData();
       uploadData.append('images', file);
-      uploadData.append('image', file);
       uploadData.append('folder', 'products');
 
       const res = await fetch(`${API_BASE}/media/upload`, {
