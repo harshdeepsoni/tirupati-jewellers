@@ -135,28 +135,42 @@ const broadcastDailyRates = async (req, res) => {
 
     const activeCount = await Subscriber.countDocuments({ isActive: true, notifyDailyRates: true });
 
-    // Respond to HTTP request immediately so the browser UI never hangs
-    res.json({
-      success: true,
-      count: activeCount,
-      message: `Daily bullion rate broadcast successfully dispatched to ${activeCount} subscriber(s).`,
-    });
-
-    // Dispatch emails asynchronously in background
-    notifySubscribersDailyRates(rateDoc)
-      .then((result) => {
-        console.log(`[ManualBroadcast] Dispatched to ${result?.count || 0} subscribers.`);
-      })
-      .catch((err) => {
-        console.error('[ManualBroadcast Error]:', err.message);
+    if (activeCount === 0) {
+      return res.json({
+        success: true,
+        count: 0,
+        message: 'No active subscribers found to send daily rates.',
       });
+    }
+
+    const result = await notifySubscribersDailyRates(rateDoc);
 
     try {
       await logActivity(req, 'RATE_MANUAL_BROADCAST', 'Daily Rates Alert Broadcast', {
         recipients: activeCount,
-        status: 'dispatched',
+        delivered: result?.count || 0,
+        provider: result?.provider || 'unknown',
+        status: result?.success ? 'delivered' : 'failed',
+        error: result?.error || null,
       });
     } catch (e) {}
+
+    if (!result.success) {
+      return res.status(502).json({
+        success: false,
+        count: 0,
+        provider: result.provider,
+        errorCode: result.errorCode,
+        message: result.error || 'Email delivery failed. Please check server email configuration.',
+      });
+    }
+
+    return res.json({
+      success: true,
+      count: result.count,
+      provider: result.provider,
+      message: `Daily bullion rate broadcast successfully delivered to ${result.count} subscriber(s).`,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

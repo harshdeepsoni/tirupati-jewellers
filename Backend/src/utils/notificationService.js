@@ -1,7 +1,7 @@
 const nodemailer = require('nodemailer');
 const Subscriber = require('../models/Subscriber');
 
-// Configure Email Transporter
+// Configure Email Transporter (Direct SMTP fallback for local dev or paid servers)
 const createTransporter = () => {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
@@ -11,11 +11,14 @@ const createTransporter = () => {
     if ((host && host.includes('gmail')) || (user && user.includes('gmail.com'))) {
       return nodemailer.createTransport({
         service: 'gmail',
+        pool: true,
+        maxConnections: 5,
+        maxMessages: 100,
         auth: { user, pass },
         tls: { rejectUnauthorized: false },
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 10000,
       });
     }
 
@@ -23,16 +26,260 @@ const createTransporter = () => {
       host: host || 'smtp.gmail.com',
       port: parseInt(process.env.SMTP_PORT) || 587,
       secure: parseInt(process.env.SMTP_PORT) === 465,
+      pool: true,
+      maxConnections: 5,
+      maxMessages: 100,
       auth: { user, pass },
       tls: {
         rejectUnauthorized: false,
       },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 10000,
     });
   }
   return null;
+};
+
+const getRelayUrl = () => {
+  if (process.env.MAIL_RELAY_URL) return process.env.MAIL_RELAY_URL.trim();
+  const baseClient = (process.env.CLIENT_URL || 'https://www.tirupatijewellers.online').replace(/\/+$/, '');
+  const normalizedBase =
+    baseClient === 'https://tirupatijewellers.online'
+      ? 'https://www.tirupatijewellers.online'
+      : baseClient;
+  return `${normalizedBase}/api/send-mail`;
+};
+
+/**
+ * Unified HTTPS-first Email Dispatcher:
+ * Render Free Tier blocks outbound SMTP ports 25/465/587, so we check HTTPS (port 443)
+ * providers first before falling back to direct SMTP.
+ */
+const dispatchEmails = async (messages, defaultFromName = 'Tirupati Jewellers, Behror') => {
+  if (!messages || messages.length === 0) {
+    return { success: true, sent: 0, failed: 0, provider: 'none' };
+  }
+
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  const defaultReplyTo = process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || smtpUser || 'tirupatijewellers45@gmail.com';
+
+  // 1. Brevo HTTP API (Port 443 - Free 300/day, works on Render Free Tier)
+  if (process.env.BREVO_API_KEY) {
+    const senderEmail = process.env.BREVO_SENDER_EMAIL || smtpUser || process.env.STORE_EMAIL || 'tirupatijewellers45@gmail.com';
+    const results = await Promise.allSettled(
+      messages.map(async (msg) => {
+        const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'api-key': process.env.BREVO_API_KEY.trim(),
+          },
+          body: JSON.stringify({
+            sender: { name: defaultFromName, email: senderEmail },
+            to: [{ email: msg.to }],
+            replyTo: { email: msg.replyTo || defaultReplyTo },
+            subject: msg.subject,
+            htmlContent: msg.html,
+            textContent: msg.text || undefined,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Brevo ${res.status}: ${errText}`);
+        }
+        return true;
+      })
+    );
+    const sent = results.filter((r) => r.status === 'fulfilled').length;
+    const firstErr = results.find((r) => r.status === 'rejected')?.reason?.message;
+    console.log(`[NotificationService/Brevo] ${sent}/${messages.length} sent.${firstErr ? ' First error: ' + firstErr : ''}`);
+    return {
+      success: sent > 0,
+      sent,
+      failed: messages.length - sent,
+      provider: 'brevo',
+      error: sent === 0 ? firstErr : undefined,
+    };
+  }
+
+  // 2. Resend HTTP API (Port 443 - Works on Render Free Tier)
+  if (process.env.RESEND_API_KEY) {
+    const fromHeader = process.env.RESEND_FROM || `${defaultFromName} <onboarding@resend.dev>`;
+    const results = await Promise.allSettled(
+      messages.map(async (msg) => {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`,
+          },
+          body: JSON.stringify({
+            from: fromHeader,
+            to: [msg.to],
+            reply_to: msg.replyTo || defaultReplyTo,
+            subject: msg.subject,
+            html: msg.html,
+            text: msg.text || undefined,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Resend ${res.status}: ${errText}`);
+        }
+        return true;
+      })
+    );
+    const sent = results.filter((r) => r.status === 'fulfilled').length;
+    const firstErr = results.find((r) => r.status === 'rejected')?.reason?.message;
+    console.log(`[NotificationService/Resend] ${sent}/${messages.length} sent.${firstErr ? ' First error: ' + firstErr : ''}`);
+    return {
+      success: sent > 0,
+      sent,
+      failed: messages.length - sent,
+      provider: 'resend',
+      error: sent === 0 ? firstErr : undefined,
+    };
+  }
+
+  // 3. Google Apps Script Web App Webhook (Port 443 - Uses user's own Gmail directly)
+  if (process.env.GOOGLE_SCRIPT_MAIL_URL) {
+    try {
+      const res = await fetch(process.env.GOOGLE_SCRIPT_MAIL_URL.trim(), {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          secret: process.env.GOOGLE_SCRIPT_MAIL_SECRET || '',
+          fromName: defaultFromName,
+          replyTo: defaultReplyTo,
+          messages: messages.map((m) => ({
+            to: m.to,
+            subject: m.subject,
+            html: m.html,
+            text: m.text || '',
+          })),
+        }),
+        signal: AbortSignal.timeout(12000),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success !== false) {
+        const sent = typeof json.sent === 'number' ? json.sent : messages.length;
+        console.log(`[NotificationService/GoogleScript] ${sent}/${messages.length} sent.`);
+        return { success: sent > 0, sent, failed: messages.length - sent, provider: 'google_script' };
+      }
+      return {
+        success: false,
+        sent: 0,
+        failed: messages.length,
+        provider: 'google_script',
+        error: json.message || `Google Script relay failed (${res.status})`,
+      };
+    } catch (err) {
+      console.error('[NotificationService/GoogleScript Error]:', err.message);
+      return { success: false, sent: 0, failed: messages.length, provider: 'google_script', error: err.message };
+    }
+  }
+
+  // 4. Vercel Serverless Mail Relay (Port 443 Render -> Vercel -> Gmail SMTP 465)
+  if (process.env.MAIL_RELAY_SECRET) {
+    try {
+      const relayUrl = getRelayUrl();
+      const res = await fetch(relayUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-relay-secret': process.env.MAIL_RELAY_SECRET.trim(),
+        },
+        body: JSON.stringify({
+          smtp: smtpUser && smtpPass ? {
+            user: smtpUser,
+            pass: smtpPass,
+            host: process.env.SMTP_HOST || 'smtp.gmail.com',
+            port: process.env.SMTP_PORT || '465',
+          } : undefined,
+          messages: messages.map((m) => ({
+            from: `"${defaultFromName}" <${smtpUser || 'tirupatijewellers45@gmail.com'}>`,
+            to: m.to,
+            replyTo: m.replyTo || defaultReplyTo,
+            subject: m.subject,
+            text: m.text,
+            html: m.html,
+            headers: m.headers,
+          })),
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        console.log(`[NotificationService/VercelRelay] ${json.sent}/${messages.length} sent via ${relayUrl}.`);
+        return { success: true, sent: json.sent || messages.length, failed: json.failed || 0, provider: 'vercel_relay' };
+      }
+      return {
+        success: false,
+        sent: 0,
+        failed: messages.length,
+        provider: 'vercel_relay',
+        error: json.message || `Vercel relay responded ${res.status}`,
+      };
+    } catch (err) {
+      console.error('[NotificationService/VercelRelay Error]:', err.message);
+      return { success: false, sent: 0, failed: messages.length, provider: 'vercel_relay', error: err.message };
+    }
+  }
+
+  // 5. Direct Nodemailer SMTP (Works locally or on paid servers; Render Free Tier blocks ports 465/587)
+  const transporter = createTransporter();
+  if (!transporter) {
+    console.log(`[SIMULATED EMAIL] No email credentials configured. Intended recipients: ${messages.map((m) => m.to).join(', ')}`);
+    return {
+      success: false,
+      sent: 0,
+      failed: messages.length,
+      provider: 'none',
+      error: 'Email service is not configured. Add BREVO_API_KEY, RESEND_API_KEY, or MAIL_RELAY_SECRET in Render Environment Variables.',
+    };
+  }
+
+  const results = await Promise.allSettled(
+    messages.map((msg) =>
+      transporter.sendMail({
+        from: `"${defaultFromName}" <${smtpUser}>`,
+        replyTo: msg.replyTo || defaultReplyTo,
+        to: msg.to,
+        subject: msg.subject,
+        text: msg.text || undefined,
+        html: msg.html,
+        headers: msg.headers || undefined,
+      })
+    )
+  );
+
+  try { transporter.close(); } catch (e) {}
+
+  const sent = results.filter((r) => r.status === 'fulfilled').length;
+  const firstErr = results.find((r) => r.status === 'rejected')?.reason?.message || '';
+  console.log(`[NotificationService/SMTP] ${sent}/${messages.length} sent.${firstErr ? ' Error: ' + firstErr : ''}`);
+
+  if (sent === 0) {
+    const isBlockedPort = /timeout|ETIMEDOUT|ECONNREFUSED|ENETUNREACH/i.test(firstErr);
+    return {
+      success: false,
+      sent: 0,
+      failed: messages.length,
+      provider: 'smtp',
+      errorCode: isBlockedPort ? 'SMTP_BLOCKED' : 'SMTP_ERROR',
+      error: isBlockedPort
+        ? 'Render Free Tier blocks Gmail SMTP ports (465/587), causing email timeout. Please set MAIL_RELAY_SECRET (for Vercel relay) or BREVO_API_KEY in Render Environment Variables.'
+        : firstErr || 'Failed to send email via SMTP.',
+    };
+  }
+
+  return { success: true, sent, failed: messages.length - sent, provider: 'smtp' };
 };
 
 const formatINR = (val) => {
@@ -195,34 +442,23 @@ const notifyCustomerLogin = async (user, loginDetails = {}) => {
     const emailHtml = generateLoginEmailHtml(user, loginDetails);
     const emailText = generateLoginEmailText(user, loginDetails);
 
-    const transporter = createTransporter();
-
-    if (transporter) {
-      await transporter.sendMail({
-        from: `"${storeName}" <${process.env.SMTP_USER}>`,
-        to: user.email,
-        replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
-        subject: emailSubject,
-        text: emailText,
-        html: emailHtml,
-        headers: {
-          'X-Entity-Ref-ID': `LOGIN-${user._id}-${Date.now()}`,
-          'Precedence': 'bulk',
+    const dispatchResult = await dispatchEmails(
+      [
+        {
+          to: user.email,
+          subject: emailSubject,
+          text: emailText,
+          html: emailHtml,
+          headers: {
+            'X-Entity-Ref-ID': `LOGIN-${user._id}-${Date.now()}`,
+            Precedence: 'bulk',
+          },
         },
-      });
-      console.log(`[NotificationService] Login security alert dispatched to ${user.email}`);
-    } else {
-      console.log(`\n======================================================`);
-      console.log(`[SIMULATED EMAIL - CUSTOMER LOGIN SECURITY ALERT]`);
-      console.log(`To: ${user.email} (${user.name})`);
-      console.log(`Subject: ${emailSubject}`);
-      console.log(`Time: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`);
-      console.log(`Theme: Forest Green (#193C32) + Gold (#C49338) + Champagne Cream (#FAF7F0)`);
-      console.log(`Note: Configure SMTP_HOST, SMTP_USER, SMTP_PASS in Backend/.env for live inbox delivery.`);
-      console.log(`======================================================\n`);
-    }
+      ],
+      storeName
+    );
 
-    return { success: true };
+    return { success: dispatchResult.success, provider: dispatchResult.provider, error: dispatchResult.error };
   } catch (error) {
     console.error('[NotificationService LoginAlert Error]:', error.message);
     return { success: false, error: error.message };
@@ -524,50 +760,33 @@ const notifySubscribersDailyRates = async (rates) => {
     const emailSubject = `👑 Today's Live Bullion Bhav • ${storeName}, Behror`;
     const emailHtml = generateDailyRateEmailHtml(rates);
 
-    const transporter = createTransporter();
-
-    let deliveredCount = 0;
-    if (transporter) {
-      // Parallel concurrent dispatch for super-fast broadcast
-      const sendPromises = emailList.map((email) =>
-        transporter.sendMail({
-          from: `"${storeName}, Behror" <${process.env.SMTP_USER}>`,
-          replyTo: process.env.SMTP_REPLY_TO || 'tirupatijewellers45@gmail.com',
-          to: email,
-          subject: emailSubject,
-          html: emailHtml,
-        }).then(() => {
-          console.log(`[NotificationService] Daily rate email dispatched to: ${email}`);
-          return { email, success: true };
-        }).catch((mailErr) => {
-          console.error(`[NotificationService] Error sending to ${email}:`, mailErr.message);
-          return { email, success: false, error: mailErr.message };
-        })
-      );
-
-      const results = await Promise.allSettled(sendPromises);
-      deliveredCount = results.filter((r) => r.status === 'fulfilled' && r.value.success).length;
-      console.log(`[NotificationService] Daily rates email broadcast finished: ${deliveredCount}/${emailList.length} sent in parallel.`);
-    } else {
-      console.log(`\n======================================================`);
-      console.log(`[SIMULATED EMAIL BROADCAST - DAILY BULLION RATES]`);
-      console.log(`To (${emailList.length} subscribers):`, emailList.slice(0, 3).join(', ') + (emailList.length > 3 ? '...' : ''));
-      console.log(`Subject: ${emailSubject}`);
-      console.log(`Gold 24K: ₹${rates.gold?.['24K']?.ratePerGram * 10 || 78500} / 10g`);
-      console.log(`Gold 22K: ₹${rates.gold?.['22K']?.ratePerGram * 10 || 72500} / 10g`);
-      console.log(`Silver 999: ₹${rates.silver?.['999']?.ratePerKg || 94500} / kg`);
-      console.log(`======================================================\n`);
-    }
-
-    await Subscriber.updateMany(
-      { _id: { $in: activeSubscribers.map((s) => s._id) } },
-      { lastRateNotificationAt: new Date() }
+    const dispatchResult = await dispatchEmails(
+      emailList.map((email) => ({
+        to: email,
+        subject: emailSubject,
+        html: emailHtml,
+      })),
+      `${storeName}, Behror`
     );
 
-    return { success: true, count: transporter ? deliveredCount : emailList.length };
+    if (dispatchResult.sent > 0) {
+      await Subscriber.updateMany(
+        { _id: { $in: activeSubscribers.map((s) => s._id) } },
+        { lastRateNotificationAt: new Date() }
+      );
+    }
+
+    return {
+      success: dispatchResult.success,
+      count: dispatchResult.sent,
+      failedCount: dispatchResult.failed,
+      provider: dispatchResult.provider,
+      errorCode: dispatchResult.errorCode,
+      error: dispatchResult.error,
+    };
   } catch (error) {
     console.error('[NotificationService DailyRates Error]:', error.message);
-    return { success: false, error: error.message };
+    return { success: false, count: 0, error: error.message };
   }
 };
 
@@ -588,41 +807,29 @@ const notifySubscribersNewProduct = async (product) => {
     const emailSubject = `✨ New Arrival: ${product.name} – ${storeName}`;
     const emailHtml = generateNewProductEmailHtml(product);
 
-    const transporter = createTransporter();
-
-    let deliveredCount = 0;
-    if (transporter) {
-      for (const email of emailList) {
-        try {
-          await transporter.sendMail({
-            from: `"${storeName}" <${process.env.SMTP_USER}>`,
-            replyTo: process.env.SMTP_REPLY_TO || process.env.STORE_EMAIL || process.env.SMTP_USER,
-            to: email,
-            subject: emailSubject,
-            html: emailHtml,
-          });
-          deliveredCount++;
-          console.log(`[NotificationService] New product alert dispatched to: ${email}`);
-        } catch (mailErr) {
-          console.error(`[NotificationService] Error sending product alert to ${email}:`, mailErr.message);
-        }
-      }
-      console.log(`[NotificationService] New product broadcast finished: ${deliveredCount}/${emailList.length} sent.`);
-    } else {
-      console.log(`\n======================================================`);
-      console.log(`[SIMULATED EMAIL BROADCAST - NEW JEWELLERY ARRIVAL]`);
-      console.log(`To (${emailList.length} subscribers):`, emailList.slice(0, 3).join(', ') + (emailList.length > 3 ? '...' : ''));
-      console.log(`Subject: ${emailSubject}`);
-      console.log(`New Item: ${product.name} (${product.metal} ${product.purity}, ${product.weight}g)`);
-      console.log(`======================================================\n`);
-    }
-
-    await Subscriber.updateMany(
-      { _id: { $in: activeSubscribers.map((s) => s._id) } },
-      { lastProductNotificationAt: new Date() }
+    const dispatchResult = await dispatchEmails(
+      emailList.map((email) => ({
+        to: email,
+        subject: emailSubject,
+        html: emailHtml,
+      })),
+      `${storeName}, Behror`
     );
 
-    return { success: true, count: emailList.length };
+    if (dispatchResult.sent > 0) {
+      await Subscriber.updateMany(
+        { _id: { $in: activeSubscribers.map((s) => s._id) } },
+        { lastProductNotificationAt: new Date() }
+      );
+    }
+
+    return {
+      success: dispatchResult.success,
+      count: dispatchResult.sent,
+      failedCount: dispatchResult.failed,
+      provider: dispatchResult.provider,
+      error: dispatchResult.error,
+    };
   } catch (error) {
     console.error('[NotificationService NewProduct Error]:', error.message);
     return { success: false, error: error.message };

@@ -63,9 +63,13 @@ const RatesTab = ({ token }) => {
       const json = await res.json();
       if (json.success) {
         setRates(json.rates);
-        setSuccessMsg("Showroom bhav published & email alert dispatched to subscribers!");
+        if (json.emailBroadcast && !json.emailBroadcast.success && json.emailBroadcast.error) {
+          setSuccessMsg('Rates saved! (Note: Email alert failed — ' + json.emailBroadcast.error + ')');
+        } else {
+          setSuccessMsg(json.message || 'Showroom bhav published & email alert dispatched to subscribers!');
+        }
         refetchCMS();
-        setTimeout(() => setSuccessMsg(''), 5000);
+        setTimeout(() => setSuccessMsg(''), 7000);
       } else {
         alert(json.message || 'Update failed');
       }
@@ -81,7 +85,7 @@ const RatesTab = ({ token }) => {
     setBroadcasting(true);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
 
     try {
       let res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {

@@ -46,7 +46,7 @@ const SubscribersTab = ({ token }) => {
     setBroadcasting(true);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
 
     try {
       let res = await fetch(`${API_BASE}/subscribers/broadcast-rates`, {
