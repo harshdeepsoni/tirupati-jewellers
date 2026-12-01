@@ -15,13 +15,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
   }
 
-  const expectedSecret = process.env.MAIL_RELAY_SECRET;
-  const providedSecret = req.headers['x-relay-secret'];
+  const expectedSecret = (process.env.MAIL_RELAY_SECRET || '').trim();
+  const providedSecret = String(req.headers['x-relay-secret'] || '').trim();
 
-  if (!expectedSecret || providedSecret !== expectedSecret) {
+  if (!expectedSecret) {
     return res.status(401).json({
       success: false,
-      message: 'Unauthorized mail relay request. Verify MAIL_RELAY_SECRET.',
+      message: 'MAIL_RELAY_SECRET is not active on Vercel yet. Add MAIL_RELAY_SECRET for Production in Vercel Settings and Redeploy.',
+    });
+  }
+
+  if (providedSecret !== expectedSecret) {
+    return res.status(401).json({
+      success: false,
+      message: 'MAIL_RELAY_SECRET mismatch between Render and Vercel. Make sure both have the exact same value.',
     });
   }
 
