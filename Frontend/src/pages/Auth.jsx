@@ -43,16 +43,16 @@ const Auth = () => {
     pincode: '301701',
   });
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated (allow /admin route to show Sign In if non-admin visits /admin)
   useEffect(() => {
     if (isAuthenticated) {
-      if (isAdmin) {
+      if (isAdmin && location.pathname !== '/admin') {
         navigate('/admin');
-      } else {
+      } else if (!isAdmin && location.pathname !== '/admin') {
         navigate('/account');
       }
     }
-  }, [isAuthenticated, isAdmin, navigate]);
+  }, [isAuthenticated, isAdmin, location.pathname, navigate]);
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -203,7 +203,7 @@ const Auth = () => {
 
           {/* 1. SIGN IN (Universal: Customers & Admin automatically handled) */}
           {activeTab === 'login' && (
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-4">
               <div>
                 <label className="block text-[11px] font-semibold tracking-wider uppercase text-[#74685F] mb-1.5">
                   Email, Phone or Username
@@ -213,7 +213,8 @@ const Auth = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Enter your registered email or phone"
+                    autoComplete="off"
+                    placeholder="Enter email, phone or admin username"
                     value={loginForm.identifier}
                     onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
                     className="w-full pl-10 pr-3.5 py-2.5 bg-[#FAF7F0] border border-[#DDD4C0] rounded-xl text-xs text-[#2D211C] focus:outline-none focus:border-[#193C32]"
@@ -230,7 +231,8 @@ const Auth = () => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    placeholder="Enter your password"
                     value={loginForm.password}
                     onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
                     className="w-full pl-10 pr-10 py-2.5 bg-[#FAF7F0] border border-[#DDD4C0] rounded-xl text-xs text-[#2D211C] focus:outline-none focus:border-[#193C32]"

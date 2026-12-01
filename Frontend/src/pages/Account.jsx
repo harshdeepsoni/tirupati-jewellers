@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatINR, STORE_CONTACT } from '../utils/priceCalculator';
+import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 const Account = () => {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ const Account = () => {
   });
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState({ type: '', text: '' });
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -95,8 +97,13 @@ const Account = () => {
   };
 
   const handleLogout = () => {
+    setShowLogoutModal(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutModal(false);
     logout();
-    navigate('/');
+    navigate('/login');
   };
 
   const getStatusBadge = (status) => {
@@ -522,6 +529,14 @@ const Account = () => {
         </div>
 
       </div>
+
+      <LogoutConfirmModal
+        isOpen={showLogoutModal}
+        onCancel={() => setShowLogoutModal(false)}
+        onConfirm={confirmLogout}
+        title="Confirm Sign Out"
+        message="Are you sure you want to log out of your Tirupati Jewellers customer account?"
+      />
     </div>
   );
 };
