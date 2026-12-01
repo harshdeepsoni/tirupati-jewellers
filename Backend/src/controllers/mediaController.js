@@ -1,21 +1,19 @@
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const Media = require('../models/Media');
 const { logActivity } = require('../utils/activityLogger');
 
 // Verify binary magic numbers of image files to prevent MIME-spoofing
-const verifyImageSignature = (filePath) => {
+const verifyImageSignature = (buffer) => {
   try {
-    const buffer = Buffer.alloc(12);
-    const fd = fs.openSync(filePath, 'r');
-    fs.readSync(fd, buffer, 0, 12, 0);
-    fs.closeSync(fd);
+    if (!buffer || buffer.length < 4) return false;
 
     // JPEG: Standard FF D8 header (matches all phone cameras & software exports)
     const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
     // PNG: 89 50 4E 47
     const isPng = buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
-    // WEBP: 52 49 46 46 (RIFF) and 57 45 42 50 (WEBP at offset 8)
+    // WEBP: 52 49 46 46 (RIFF)
     const isWebp =
       buffer[0] === 0x52 &&
       buffer[1] === 0x49 &&
@@ -24,17 +22,19 @@ const verifyImageSignature = (filePath) => {
 
     return isJpeg || isPng || isWebp;
   } catch (err) {
-    return true; // Non-fatal on read issue
+    return false;
   }
 };
 
 const getBaseUrl = (req) => {
-  const host = req.headers['x-forwarded-host'] || req.get('host');
-  const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const rawHost = req.headers['x-forwarded-host'] || req.get('host') || 'localhost:5000';
+  const rawProto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = String(rawHost).split(',')[0].trim();
+  const protocol = String(rawProto).split(',')[0].trim();
   return `${protocol}://${host}`;
 };
 
-// @desc    Upload media files
+// @desc    Upload media files (persisted in MongoDB Atlas so restarts never lose images)
 // @route   POST /api/media/upload
 // @access  Protected (Admin)
 const uploadMedia = async (req, res) => {
@@ -51,31 +51,51 @@ const uploadMedia = async (req, res) => {
     const uploadedRecords = [];
 
     for (const file of req.files) {
-      // Validate magic byte signatures
-      const isValid = verifyImageSignature(file.path);
-      if (!isValid) {
-        // Unlink potentially malicious file immediately
-        try { fs.unlinkSync(file.path); } catch (e) {}
+      const fileBuffer = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
+      if (!fileBuffer || !verifyImageSignature(fileBuffer)) {
+        if (file.path) {
+          try { fs.unlinkSync(file.path); } catch (e) {}
+        }
         return res.status(400).json({
           success: false,
           message: `File "${file.originalname}" failed security verification. Please upload a standard JPG, PNG, or WebP photo.`,
         });
       }
 
-      // Always save full URL so cross-domain frontend (Vercel) can load it cleanly from Render
-      const fileUrl = `${baseUrl}/uploads/${file.filename}`;
+      const rawExt = path.extname(file.originalname || '').toLowerCase();
+      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(rawExt)
+        ? rawExt
+        : file.mimetype === 'image/png'
+          ? '.png'
+          : file.mimetype === 'image/webp'
+            ? '.webp'
+            : '.jpg';
+      const safeHash = crypto.randomBytes(12).toString('hex');
+      const generatedFilename = file.filename || `tj_${Date.now()}_${safeHash}${safeExt}`;
+
+      // Clean up any temporary disk file if present
+      if (file.path && fs.existsSync(file.path)) {
+        try { fs.unlinkSync(file.path); } catch (e) {}
+      }
+
+      // Always save full URL so cross-domain frontend (Vercel) loads cleanly from Render
+      const fileUrl = `${baseUrl}/uploads/${generatedFilename}`;
       const media = await Media.create({
-        filename: file.filename,
+        filename: generatedFilename,
         originalName: file.originalname,
         url: fileUrl,
-        mimeType: file.mimetype,
-        size: file.size,
+        mimeType: file.mimetype || 'image/jpeg',
+        size: file.size || fileBuffer.length,
+        data: fileBuffer,
         folder,
         title: req.body.title || file.originalname,
         altText: req.body.altText || '',
         uploadedBy: req.admin?.name || 'Admin',
       });
-      uploadedRecords.push(media);
+
+      const cleanRecord = media.toObject();
+      delete cleanRecord.data;
+      uploadedRecords.push(cleanRecord);
     }
 
     await logActivity(
@@ -214,8 +234,43 @@ const deleteMedia = async (req, res) => {
   }
 };
 
+// @desc    Serve uploaded media binary from MongoDB (with disk fallback)
+// @route   GET /uploads/:filename | GET /api/media/file/:filename
+// @access  Public
+const serveMediaByFilename = async (req, res) => {
+  try {
+    const filename = path.basename(req.params.filename || '');
+    if (!filename) {
+      return res.status(404).json({ success: false, message: 'Media file not found.' });
+    }
+
+    const media = await Media.findOne({ filename }).select('+data mimeType filename');
+    if (media && media.data) {
+      res.setHeader('Content-Type', media.mimeType || 'image/jpeg');
+      res.setHeader('Content-Length', media.data.length);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.send(media.data);
+    }
+
+    const diskPath = path.join(__dirname, '../../uploads', filename);
+    if (fs.existsSync(diskPath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.sendFile(diskPath);
+    }
+
+    return res.status(404).json({ success: false, message: 'Media file not found.' });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to load media file.' });
+  }
+};
+
 module.exports = {
   uploadMedia,
+  serveMediaByFilename,
   getMediaList,
   updateMediaMetadata,
   deleteMedia,

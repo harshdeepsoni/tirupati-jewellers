@@ -22,54 +22,59 @@ import {
  * - Metal & purity / weight underneath
  * - Price removed as requested
  */
+export const getProductIllustration = (product, illustrationType) => {
+  const type = (illustrationType || product?.type || product?.categorySlug || product?.category || '').toLowerCase();
+
+  if (type.includes('ring')) {
+    return <RingIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('necklace') || type.includes('haar') || type.includes('chain') || type.includes('mangalsutra') || type.includes('pendant')) {
+    return <NecklaceIcon className="w-3/5 h-3/5 max-w-[140px] max-h-[140px]" />;
+  }
+  if (type.includes('earring') || type.includes('jhumka') || type.includes('chandbali')) {
+    return <EarringsIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('bridal')) {
+    return <BridalIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('kada')) {
+    return <KadaIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('payal') || type.includes('anklet') || type.includes('bichhiya')) {
+    return <PayalIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('coin') || type.includes('pooja') || type.includes('idol') || type.includes('bullion')) {
+    return <CoinIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  if (type.includes('bangle') || type.includes('bracelet')) {
+    return <BanglesIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+  }
+  return <RingIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
+};
+
 const ProductCard = ({ product, illustrationType }) => {
   const { isInWishlist, toggleWishlist, addToCart } = useWishlist();
   const wishlisted = isInWishlist(product.id);
+  const primaryImage = product.images?.[0] || product.thumbnailImage || '';
+  const [imgError, setImgError] = React.useState(false);
 
-  // Determine which elegant gold line-art illustration to display
-  const renderIllustration = () => {
-    const type = (illustrationType || product?.type || product?.categorySlug || product?.category || '').toLowerCase();
-    
-    if (type.includes('ring')) {
-      return <RingIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('necklace') || type.includes('haar') || type.includes('chain') || type.includes('mangalsutra') || type.includes('pendant')) {
-      return <NecklaceIcon className="w-3/5 h-3/5 max-w-[140px] max-h-[140px]" />;
-    }
-    if (type.includes('earring') || type.includes('jhumka') || type.includes('chandbali')) {
-      return <EarringsIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('bridal')) {
-      return <BridalIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('kada')) {
-      return <KadaIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('payal') || type.includes('anklet') || type.includes('bichhiya')) {
-      return <PayalIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('coin') || type.includes('pooja') || type.includes('idol') || type.includes('bullion')) {
-      return <CoinIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    if (type.includes('bangle') || type.includes('bracelet')) {
-      return <BanglesIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-    }
-    return <RingIcon className="w-1/2 h-1/2 max-w-[120px] max-h-[120px]" />;
-  };
+  React.useEffect(() => {
+    setImgError(false);
+  }, [primaryImage]);
+
+  const renderIllustration = () => getProductIllustration(product, illustrationType);
 
   return (
     <div className="flex flex-col text-left group">
       {/* 1. Large Beige Background Card (#F0E7D6) */}
       <div className="relative aspect-square w-full bg-[#F0E7D6] flex items-center justify-center overflow-hidden transition-colors duration-200 group-hover:bg-[#ECE1CD]">
         <Link to={`/product/${product.id}`} className="w-full h-full block overflow-hidden">
-          {product.images && product.images.length > 0 && product.images[0] ? (
+          {primaryImage && !imgError ? (
             <img
-              src={resolveImageUrl(product.images[0])}
+              src={resolveImageUrl(primaryImage)}
               alt={product.name}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
+              onError={() => setImgError(true)}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center p-6">

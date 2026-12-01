@@ -15,7 +15,7 @@ import {
   Share2,
   Clock
 } from 'lucide-react';
-import ProductCard from '../components/ProductCard';
+import ProductCard, { getProductIllustration } from '../components/ProductCard';
 import { getProductById, PRODUCTS } from '../data/products';
 import { useWishlist } from '../context/WishlistContext';
 import { useShopCMS } from '../context/ShopCMSContext';
@@ -31,7 +31,12 @@ const ProductDetails = () => {
   const staticProduct = getProductById(id);
   const [product, setProduct] = useState(staticProduct);
   const [selectedImage, setSelectedImage] = useState(0);
+  const [imgError, setImgError] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [selectedImage, product?.id]);
 
   // Fetch product from backend DB or fall back to static
   useEffect(() => {
@@ -150,18 +155,16 @@ const ProductDetails = () => {
           <div className="lg:col-span-6 space-y-4">
             {/* Primary Large Image */}
             <div className="relative aspect-square overflow-hidden bg-[#F0E7D6] border border-[#EEE2C9] flex items-center justify-center">
-              {product.images && product.images.length > 0 && product.images[selectedImage || 0] ? (
+              {product.images && product.images.length > 0 && product.images[selectedImage || 0] && !imgError ? (
                 <img
                   src={resolveImageUrl(product.images[selectedImage || 0])}
                   alt={product.name}
                   className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
+                  onError={() => setImgError(true)}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center p-8">
-                  <ProductCard product={product} />
+                  {getProductIllustration(product)}
                 </div>
               )}
 

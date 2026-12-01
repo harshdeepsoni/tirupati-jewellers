@@ -21,6 +21,7 @@ const categoryRoutes = require('./src/routes/categoryRoutes');
 
 // CMS & Super Admin Route Imports
 const mediaRoutes = require('./src/routes/mediaRoutes');
+const { serveMediaByFilename } = require('./src/controllers/mediaController');
 const homepageRoutes = require('./src/routes/homepageRoutes');
 const themeRoutes = require('./src/routes/themeRoutes');
 const analyticsRoutes = require('./src/routes/analyticsRoutes');
@@ -51,12 +52,13 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // Anti-NoSQL Injection Data Sanitization
 app.use(mongoSanitizer);
 
-// Static uploads folder for Media Library (with restrictive no-execute policy)
+// Static uploads folder for Media Library (with MongoDB persistent fallback)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
   setHeaders: (res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
   },
 }));
+app.get('/uploads/:filename', serveMediaByFilename);
 
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));

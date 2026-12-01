@@ -427,12 +427,20 @@ const ProductsTab = ({ token }) => {
                           src={resolveImageUrl(p.thumbnailImage || p.images[0])}
                           alt={p.name}
                           className="w-12 h-12 object-cover rounded-xl border border-[#DDD4C0] bg-white"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                            if (e.currentTarget.nextSibling) {
+                              e.currentTarget.nextSibling.style.display = 'flex';
+                            }
+                          }}
                         />
-                      ) : (
-                        <div className="w-12 h-12 rounded-xl bg-[#FAF7F0] border border-[#DDD4C0] flex items-center justify-center text-[10px] text-[#8C7E72]">
-                          TJ
-                        </div>
-                      )}
+                      ) : null}
+                      <div
+                        className="w-12 h-12 rounded-xl bg-[#FAF7F0] border border-[#DDD4C0] items-center justify-center text-[10px] text-[#8C7E72]"
+                        style={{ display: p.thumbnailImage || p.images?.[0] ? 'none' : 'flex' }}
+                      >
+                        TJ
+                      </div>
                     </td>
 
                     {/* Name & Category */}
@@ -724,6 +732,9 @@ const ProductsTab = ({ token }) => {
                       src={resolveImageUrl(formData.images.split(',')[0].trim())}
                       alt="Preview"
                       className="w-14 h-14 object-cover rounded-lg border border-[#DDD4C0]"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                     />
                     <div className="text-[11px] text-[#74685F]">
                       <span className="font-semibold text-emerald-800 block">Photo attached successfully</span>

@@ -23,6 +23,10 @@ const mediaSchema = new mongoose.Schema(
       type: Number,
       default: 0, // in bytes
     },
+    data: {
+      type: Buffer,
+      select: false, // Stored permanently in MongoDB so Render restarts never wipe uploads
+    },
     folder: {
       type: String,
       trim: true,

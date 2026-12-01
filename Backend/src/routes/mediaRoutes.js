@@ -2,37 +2,17 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
-const crypto = require('crypto');
 const {
   uploadMedia,
+  serveMediaByFilename,
   getMediaList,
   updateMediaMetadata,
   deleteMedia,
 } = require('../controllers/mediaController');
 const { protectAdmin, requireRole } = require('../middleware/authMiddleware');
 
-// Ensure upload directory exists synchronously
-const uploadDir = path.join(__dirname, '../../uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-// Secure Storage Configuration: safe random filenames, no path traversal
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (!fs.existsSync(uploadDir)) {
-      fs.mkdirSync(uploadDir, { recursive: true });
-    }
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    // Cryptographically secure random filename preventing collisions and traversal
-    const safeHash = crypto.randomBytes(12).toString('hex');
-    cb(null, `tj_${Date.now()}_${safeHash}${ext}`);
-  },
-});
+// Store uploads in memory and persist directly into MongoDB Atlas (ephemeral-disk safe)
+const storage = multer.memoryStorage();
 
 // Strict File Filter: Reject SVGs (anti-XSS), allow only verified raster image formats
 const fileFilter = (req, file, cb) => {
@@ -81,6 +61,7 @@ const handleUpload = (req, res, next) => {
 };
 
 router.post('/upload', protectAdmin, requireRole('superadmin', 'manager', 'content_manager'), handleUpload, uploadMedia);
+router.get('/file/:filename', serveMediaByFilename);
 router.get('/', protectAdmin, getMediaList);
 router.put('/:id', protectAdmin, requireRole('superadmin', 'manager', 'content_manager'), updateMediaMetadata);
 router.delete('/:id', protectAdmin, requireRole('superadmin', 'manager'), deleteMedia);

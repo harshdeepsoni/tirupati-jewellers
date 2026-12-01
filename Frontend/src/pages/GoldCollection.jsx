@@ -25,7 +25,7 @@ const GoldCollection = () => {
   const [sortBy, setSortBy] = useState('latest');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [onlyNewArrivals, setOnlyNewArrivals] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(700000);
+  const [maxPrice, setMaxPrice] = useState(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Sync with URL params if category changes
@@ -73,6 +73,11 @@ const GoldCollection = () => {
     return dbGold.length > 0 ? dbGold : getGoldProducts();
   }, [dbGold]);
 
+  const priceCeiling = useMemo(() => {
+    const highest = allGold.reduce((max, p) => Math.max(max, Number(p.price) || 0), 700000);
+    return Math.ceil(highest / 50000) * 50000;
+  }, [allGold]);
+
   // Filtered & Sorted Products
   const filteredProducts = useMemo(() => {
     return allGold
@@ -104,8 +109,8 @@ const GoldCollection = () => {
         if (onlyNewArrivals && !p.isNewArrival) {
           return false;
         }
-        // Price limit
-        if (p.price > maxPrice) {
+        // Price limit (only filter when user explicitly adjusts the slider below ceiling)
+        if (maxPrice !== null && p.price > maxPrice) {
           return false;
         }
         // Text Search
@@ -134,7 +139,7 @@ const GoldCollection = () => {
     setSortBy('latest');
     setSearchQuery('');
     setOnlyNewArrivals(false);
-    setMaxPrice(700000);
+    setMaxPrice(null);
     setSearchParams({});
   };
 
@@ -303,15 +308,20 @@ const GoldCollection = () => {
             <div>
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#2D211C] mb-2">
                 <span>Max Price</span>
-                <span className="font-mono text-[#2D211C]">₹{(maxPrice / 1000).toFixed(0)}k</span>
+                <span className="font-mono text-[#2D211C]">
+                  {maxPrice === null || maxPrice >= priceCeiling ? 'All Prices' : `₹${(maxPrice / 1000).toFixed(0)}k`}
+                </span>
               </div>
               <input
                 type="range"
                 min="50000"
-                max="700000"
+                max={priceCeiling}
                 step="25000"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                value={maxPrice !== null ? Math.min(maxPrice, priceCeiling) : priceCeiling}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setMaxPrice(val >= priceCeiling ? null : val);
+                }}
                 className="w-full h-1.5 bg-[#EEE2C9] appearance-none cursor-pointer accent-[#193C32]"
               />
             </div>
