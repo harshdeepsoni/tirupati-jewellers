@@ -10,7 +10,7 @@ import {
   ExternalLink,
   RefreshCw 
 } from 'lucide-react';
-import { formatINR } from '../../utils/priceCalculator';
+import { formatINR, resolveImageUrl } from '../../utils/priceCalculator';
 import { API_BASE } from '../../config/api';
 
 const OrdersTab = ({ token }) => {
@@ -23,7 +23,7 @@ const OrdersTab = ({ token }) => {
     setLoading(true);
     try {
       let url = `${API_BASE}/orders?limit=100`;
-      if (filter !== 'all') url += `&status=${filter}`;
+      if (filter !== 'all') url += `&status=${encodeURIComponent(filter)}`;
       if (search) url += `&search=${encodeURIComponent(search)}`;
 
       const res = await fetch(url, {
@@ -76,12 +76,21 @@ const OrdersTab = ({ token }) => {
             Verify orders placed online, view locked bullion prices, and update insured transit stages.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={fetchOrders}
+          disabled={loading}
+          className="px-4 py-2 bg-white border border-[#DDD4C0] hover:bg-[#FAF7F0] rounded-xl text-xs font-medium text-[#2D211C] flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 text-[#C49338] ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh Orders</span>
+        </button>
       </div>
 
       {/* Filter and Search */}
       <div className="bg-white p-4 rounded-2xl border border-[#DDD4C0] shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 overflow-x-auto">
-          {['all', 'Pending Verification', 'Order Confirmed', 'Insured Transit', 'Delivered'].map((st) => (
+          {['all', 'Pending Verification', 'Order Confirmed', 'Insured Transit', 'Delivered', 'Cancelled'].map((st) => (
             <button
               key={st}
               onClick={() => setFilter(st)}
@@ -208,9 +217,12 @@ const OrdersTab = ({ token }) => {
                         <div className="flex items-center gap-3">
                           {it.image && (
                             <img
-                              src={it.image}
+                              src={resolveImageUrl(it.image)}
                               alt={it.name}
                               className="w-10 h-10 object-cover rounded-lg border border-[#DDD4C0]"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
                             />
                           )}
                           <div>
@@ -249,9 +261,21 @@ const OrdersTab = ({ token }) => {
                   {ord.orderStatus === 'Insured Transit' && (
                     <button
                       onClick={() => handleUpdateStatus(ord._id, 'Delivered')}
-                      className="px-4 py-2 bg-[#1A3025] hover:bg-[#132419] text-[#E8DFC8] rounded-xl text-xs font-medium"
+                      className="px-4 py-2 bg-[#1A3025] hover:bg-[#132419] text-[#E8DFC8] rounded-xl text-xs font-medium cursor-pointer"
                     >
                       Mark as Delivered
+                    </button>
+                  )}
+                  {ord.orderStatus !== 'Delivered' && ord.orderStatus !== 'Cancelled' && (
+                    <button
+                      onClick={() => {
+                        if (window.confirm(`Cancel order ${ord.orderNumber}?`)) {
+                          handleUpdateStatus(ord._id, 'Cancelled');
+                        }
+                      }}
+                      className="px-3.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-xl text-xs font-medium cursor-pointer"
+                    >
+                      Cancel Order
                     </button>
                   )}
                 </div>

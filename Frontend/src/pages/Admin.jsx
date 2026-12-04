@@ -8,7 +8,8 @@ import {
   Menu, 
   X, 
   ExternalLink,
-  Users
+  Users,
+  ShoppingBag
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Auth from './Auth';
@@ -16,11 +17,12 @@ import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 import DashboardTab from '../components/admin/DashboardTab';
 import ProductsTab from '../components/admin/ProductsTab';
+import OrdersTab from '../components/admin/OrdersTab';
 import EnquiriesTab from '../components/admin/EnquiriesTab';
 import RatesTab from '../components/admin/RatesTab';
 import SubscribersTab from '../components/admin/SubscribersTab';
 
-// Simplified Navigation: Core modules + Subscribers Alert List
+// Simplified Navigation: Core modules + Orders + Subscribers Alert List
 const NAV_ITEMS = [
   { 
     id: 'dashboard', 
@@ -28,6 +30,12 @@ const NAV_ITEMS = [
     subtitle: 'Visitor Traffic & Product Views',
     badge: 'Live',
     icon: LayoutDashboard 
+  },
+  { 
+    id: 'orders', 
+    label: 'Customer Orders', 
+    subtitle: 'COD Orders, Verification & Delivery',
+    icon: ShoppingBag 
   },
   { 
     id: 'products', 
@@ -243,6 +251,7 @@ const Admin = () => {
         {/* Tab Body */}
         <main className="p-6 sm:p-8 flex-1 max-w-[1400px] w-full mx-auto">
           {activeTab === 'dashboard' && <DashboardTab token={token} onNavigateTab={setActiveTab} />}
+          {activeTab === 'orders' && <OrdersTab token={token} />}
           {activeTab === 'products' && <ProductsTab token={token} />}
           {activeTab === 'enquiries' && <EnquiriesTab token={token} />}
           {activeTab === 'rates' && <RatesTab token={token} />}

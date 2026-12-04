@@ -20,7 +20,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { formatINR, STORE_CONTACT } from '../utils/priceCalculator';
+import { formatINR, STORE_CONTACT, resolveImageUrl } from '../utils/priceCalculator';
 import LogoutConfirmModal from '../components/LogoutConfirmModal';
 
 const Account = () => {
@@ -115,19 +115,29 @@ const Account = () => {
             <span>Delivered</span>
           </span>
         );
+      case 'Insured Transit':
       case 'Dispatched':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800 border border-purple-300">
             <Truck className="w-3.5 h-3.5" />
-            <span>Dispatched / In Transit</span>
+            <span>Dispatched / Insured Transit</span>
           </span>
         );
+      case 'Order Confirmed':
+      case 'In Crafting / Showroom Processing':
       case 'Confirmed':
       case 'Processing':
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-300">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Confirmed & In Making</span>
+            <span>{status}</span>
+          </span>
+        );
+      case 'Cancelled':
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-300">
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>Cancelled</span>
           </span>
         );
       default:
@@ -341,9 +351,12 @@ const Account = () => {
                             <div key={idx} className="flex items-center gap-3.5 text-xs bg-white p-3 rounded-xl border border-[#EEE2C9]">
                               {it.image ? (
                                 <img
-                                  src={it.image}
+                                  src={resolveImageUrl(it.image)}
                                   alt={it.name}
                                   className="w-12 h-12 object-cover rounded-lg border border-[#EEE2C9]"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
                                 />
                               ) : (
                                 <div className="w-12 h-12 rounded-lg bg-[#FAF7F0] border border-[#EEE2C9] flex items-center justify-center text-[#C49338]">

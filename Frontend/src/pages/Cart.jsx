@@ -96,7 +96,7 @@ const Cart = () => {
           weight: item.weight || 10,
           quantity: item.quantity,
           fixedPrice: item.price,
-          image: item.image || '',
+          image: item.image || item.images?.[0] || item.thumbnailImage || '',
         })),
         paymentMethod: 'COD',
       };
