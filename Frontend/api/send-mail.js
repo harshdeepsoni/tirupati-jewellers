@@ -78,6 +78,7 @@ export default async function handler(req, res) {
           text: msg.text || undefined,
           html: msg.html,
           headers: msg.headers || undefined,
+          attachments: Array.isArray(msg.attachments) ? msg.attachments : undefined,
         })
       )
     );

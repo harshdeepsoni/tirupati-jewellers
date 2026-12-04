@@ -52,7 +52,7 @@ const SilverCollection = () => {
             purity: p.purity,
             purityDescription: p.purityDescription || `${p.purity} Sterling Silver`,
             weight: p.weight,
-            price: p.estimatedPrice || p.fixedPrice || 0,
+            price: p.fixedPrice || p.estimatedPrice || p.calculatedPrice || 0,
             makingCharges: `${p.makingChargePercent || 12}%`,
             occasion: p.occasion || 'Traditional',
             isNewArrival: !!p.isNewArrival,

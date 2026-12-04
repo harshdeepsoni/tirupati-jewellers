@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { API_BASE } from '../../config/api';
 import { resolveImageUrl } from '../../utils/priceCalculator';
+import { compressImageForUpload } from '../../utils/imageOptimizer';
 
 const FOLDERS = [
   { id: 'all', label: 'All Media' },
@@ -69,7 +70,8 @@ const MediaLibraryTab = ({ token }) => {
     setUploading(true);
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
-      formData.append('images', files[i]);
+      const optimizedFile = await compressImageForUpload(files[i]);
+      formData.append('images', optimizedFile);
     }
     formData.append('folder', uploadFolder);
 

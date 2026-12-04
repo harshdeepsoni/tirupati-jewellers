@@ -63,4 +63,7 @@ const mediaSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+mediaSchema.index({ createdAt: -1 });
+mediaSchema.index({ filename: 1 });
+
 module.exports = mongoose.model('Media', mediaSchema);

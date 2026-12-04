@@ -18,6 +18,7 @@ import {
   UploadCloud
 } from 'lucide-react';
 import { formatINR, resolveImageUrl } from '../../utils/priceCalculator';
+import { compressImageForUpload } from '../../utils/imageOptimizer';
 import { API_BASE } from '../../config/api';
 
 const COMMON_CATEGORIES = [
@@ -246,8 +247,9 @@ const ProductsTab = ({ token }) => {
 
     setUploadingImage(true);
     try {
+      const optimizedFile = await compressImageForUpload(file);
       const uploadData = new FormData();
-      uploadData.append('images', file);
+      uploadData.append('images', optimizedFile);
       uploadData.append('folder', 'products');
 
       const res = await fetch(`${API_BASE}/media/upload`, {

@@ -57,7 +57,7 @@ const ProductDetails = () => {
             purity: p.purity,
             purityDescription: p.purityDescription || `${p.purity} Hallmarked ${p.metal}`,
             weight: p.weight,
-            price: p.estimatedPrice || p.fixedPrice || 0,
+            price: p.fixedPrice || p.estimatedPrice || p.calculatedPrice || 0,
             makingCharges: `${p.makingChargePercent || 12}%`,
             stoneDetails: p.stoneCharges ? `Stone charges included (₹${p.stoneCharges})` : (staticProduct?.stoneDetails || 'Natural gemstones & pure gold'),
             occasion: p.occasion || 'Traditional & Festive',
@@ -244,6 +244,17 @@ const ProductDetails = () => {
               <h1 className="font-serif text-3xl sm:text-4xl text-[#2D211C] font-normal leading-snug mb-3">
                 {product.name}
               </h1>
+
+              {product.price > 0 && (
+                <div className="inline-flex items-baseline gap-2.5 bg-[#F0E7D6] border border-[#DDD4C0] px-4 py-2 rounded-xl mb-4">
+                  <span className="font-serif text-2xl font-semibold text-[#193C32]">
+                    {formatINR(product.price)}
+                  </span>
+                  <span className="text-[11px] text-[#74685F] font-sans">
+                    Showroom Rate ({product.purity} {product.metal})
+                  </span>
+                </div>
+              )}
 
               {/* Action Buttons: WhatsApp Enquiry + Add to Wishlist */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 pt-2">

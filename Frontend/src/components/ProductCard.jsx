@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
-import { resolveImageUrl } from '../utils/priceCalculator';
+import { formatINR, resolveImageUrl } from '../utils/priceCalculator';
 import { 
   NecklaceIcon, 
   RingIcon, 
@@ -73,6 +73,8 @@ const ProductCard = ({ product, illustrationType }) => {
             <img
               src={resolveImageUrl(primaryImage)}
               alt={product.name}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               onError={() => setImgError(true)}
             />
@@ -112,7 +114,7 @@ const ProductCard = ({ product, illustrationType }) => {
         </div>
       </div>
 
-      {/* 2. Text Content Underneath (Name & Purity, Price Removed) */}
+      {/* 2. Text Content Underneath (Name, Purity/Weight & Price) */}
       <div className="pt-3 space-y-0.5 text-left">
         <Link to={`/product/${product.id}`} className="hover:text-[#C49338] transition-colors">
           <h4 className="font-serif text-[14px] sm:text-[15px] text-[#2D211C] font-normal leading-snug line-clamp-1">
@@ -122,6 +124,11 @@ const ProductCard = ({ product, illustrationType }) => {
         <p className="text-[11px] text-[#74685F] font-sans font-light">
           {product.purity || '22K'} {product.metal} {product.weight ? `• ${product.weight} g` : ''}
         </p>
+        {product.price > 0 && (
+          <p className="text-[13px] font-serif font-semibold text-[#193C32] pt-0.5">
+            {formatINR(product.price)}
+          </p>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
+const path = require('path');
 const Subscriber = require('../models/Subscriber');
+const Media = require('../models/Media');
 
 // Configure Email Transporter (Direct SMTP fallback for local dev or paid servers)
 const createTransporter = () => {
@@ -210,6 +212,7 @@ const dispatchEmails = async (messages, defaultFromName = 'Tirupati Jewellers, B
             text: m.text,
             html: m.html,
             headers: m.headers,
+            attachments: m.attachments,
           })),
         }),
         signal: AbortSignal.timeout(15000),
@@ -255,6 +258,7 @@ const dispatchEmails = async (messages, defaultFromName = 'Tirupati Jewellers, B
         text: msg.text || undefined,
         html: msg.html,
         headers: msg.headers || undefined,
+        attachments: msg.attachments || undefined,
       })
     )
   );
@@ -677,70 +681,123 @@ const generateDailyRateEmailHtml = (rates, optStoreName, optStoreLoc, optClientU
 };
 
 /**
- * 3. HTML Template for New Product Arrival
+ * 3. HTML Template for New Product Arrival (Inline Table Styling + Embedded Photo Support)
  */
-const generateNewProductEmailHtml = (product, optStoreName, optStoreLoc, optClientUrl) => {
-  const storeName = optStoreName || process.env.STORE_NAME || 'TIRUPATI JEWELLERS';
+const generateNewProductEmailHtml = (product, optStoreName, optStoreLoc, optClientUrl, optImgSrc) => {
+  const storeName = optStoreName || process.env.STORE_NAME || 'Tirupati Jewellers';
   const storeLocation = optStoreLoc || process.env.STORE_LOCATION || 'Azad Chowk, Main Market, Behror, Alwar, Rajasthan - 301701';
-  const clientUrl = optClientUrl || process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = (optClientUrl || process.env.CLIENT_URL || 'https://www.tirupatijewellers.online').replace(/\/+$/, '');
+  const storePhone = process.env.STORE_PHONE || '9928321236';
 
-  const productUrl = `${clientUrl}/product/${product._id || product.slug || ''}`;
-  const productThumb = product.thumbnailImage || (product.images && product.images[0]) || '';
+  const productUrl = `${clientUrl}/product/${product.sku || product._id || product.slug || ''}`;
+  const rawThumb = optImgSrc || product.thumbnailImage || (product.images && product.images[0]) || '';
+  const productThumb = rawThumb && rawThumb.startsWith('/uploads/')
+    ? `${process.env.RENDER_EXTERNAL_URL || 'https://tirupati-jewellers.onrender.com'}${rawThumb}`
+    : rawThumb;
 
-  return `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <style>
-        body { font-family: 'Georgia', serif; background-color: #FAF7F0; margin: 0; padding: 20px; color: #2D211C; }
-        .container { max-width: 600px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E8DEC8; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-        .header { background: #193C32; padding: 28px 20px; text-align: center; color: #FAF7F0; }
-        .brand { font-size: 24px; letter-spacing: 2px; font-weight: normal; margin: 0; color: #E8DFC8; }
-        .subhead { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #C49338; margin-top: 6px; font-family: sans-serif; }
-        .content { padding: 28px 24px; text-align: center; }
-        .badge { display: inline-block; background: #FAF7F0; color: #C49338; border: 1px solid #EEE2C9; padding: 4px 12px; border-radius: 20px; font-size: 10px; font-family: sans-serif; text-transform: uppercase; letter-spacing: 1.5px; font-weight: bold; margin-bottom: 12px; }
-        .title { font-size: 22px; margin-bottom: 12px; color: #2D211C; font-weight: normal; line-height: 1.3; }
-        .prod-img { width: 100%; max-width: 380px; height: 260px; object-fit: cover; border-radius: 8px; margin: 12px auto; display: block; border: 1px solid #EEE2C9; }
-        .meta-box { background: #FAF7F0; border: 1px solid #EEE2C9; border-radius: 8px; padding: 14px; margin: 16px auto; max-width: 400px; font-family: sans-serif; font-size: 12px; text-align: left; }
-        .meta-line { margin: 6px 0; color: #74685F; }
-        .meta-line strong { color: #2D211C; }
-        .desc { font-size: 13px; color: #74685F; font-family: sans-serif; line-height: 1.6; margin: 16px 0; max-width: 460px; margin-left: auto; margin-right: auto; }
-        .cta-btn { display: inline-block; background: #193C32; color: #FAF7F0 !important; text-decoration: none; padding: 12px 32px; border-radius: 6px; font-family: sans-serif; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: bold; margin-top: 10px; }
-        .footer { background: #2C1E19; padding: 20px; text-align: center; font-size: 11px; color: #A6978C; font-family: sans-serif; }
-      </style>
-    </head>
-    <body>
-      <div class="container">
-        <div class="header">
-          <h1 class="brand">${storeName}</h1>
-          <div class="subhead">${storeLocation}</div>
-        </div>
-        <div class="content">
-          <span class="badge">✨ Just Arrived in Showroom</span>
-          <h2 class="title">${product.name}</h2>
-          
-          ${productThumb ? `<img src="${productThumb}" alt="${product.name}" class="prod-img">` : ''}
+  const displayPrice = product.fixedPrice || product.estimatedPrice || product.calculatedPrice || 0;
+  const whatsappUrl = `https://wa.me/91${storePhone}?text=${encodeURIComponent(`Namaste Tirupati Jewellers, I saw your new arrival "${product.name}" (${product.sku || ''}) and would like to enquire about it.`)}`;
 
-          <div class="meta-box">
-            <div class="meta-line"><strong>SKU Code:</strong> ${product.sku || 'N/A'}</div>
-            <div class="meta-line"><strong>Metal / Purity:</strong> ${product.metal || 'Gold'} (${product.purity || '22K'})</div>
-            <div class="meta-line"><strong>Weight:</strong> ${product.weight ? product.weight + ' grams' : 'Standard'}</div>
-            <div class="meta-line"><strong>Category:</strong> ${product.category ? product.category.toUpperCase() : 'Jewellery'}</div>
-          </div>
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Arrival: ${product.name} - ${storeName}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #FAF7F0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #2D211C; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #FAF7F0; padding: 25px 12px 45px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background-color: #FFFFFF; border: 1px solid #E8DEC8; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,0.06);">
+          <tr>
+            <td align="center" style="background-color: #193C32; padding: 30px 24px 24px 24px;">
+              <h1 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 700; letter-spacing: 3px; color: #FAF7F0; text-transform: uppercase;">
+                ${storeName}
+              </h1>
+              <div style="margin-top: 6px; font-size: 10px; font-weight: 700; letter-spacing: 2.5px; color: #C49338; text-transform: uppercase;">
+                BIS 916 HALLMARK LUXURY • BEHROR
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td height="4" style="background: linear-gradient(90deg, #9C7126 0%, #C49338 50%, #E5C378 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding: 32px 24px 28px 24px; text-align: center;">
+              <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto 14px auto;">
+                <tr>
+                  <td style="background-color: #F0E7D6; border: 1px solid #DDD4C0; border-radius: 20px; padding: 5px 14px;">
+                    <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #193C32;">
+                      ✨ JUST ARRIVED IN SHOWROOM
+                    </span>
+                  </td>
+                </tr>
+              </table>
 
-          <p class="desc">${product.description || 'Exquisitely handcrafted piece with royal finish and certified hallmark purity.'}</p>
+              <h2 style="margin: 0 0 18px 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 600; color: #193C32; line-height: 1.3;">
+                ${product.name}
+              </h2>
 
-          <a href="${productUrl}" class="cta-btn">View Product Details & Bhav</a>
-        </div>
-        <div class="footer">
-          © ${new Date().getFullYear()} ${storeName} · Azad Chowk, Main Market, Behror, Alwar, Rajasthan - 301701<br>
-          You are receiving this notification because you subscribed to new design arrivals.
-        </div>
-      </div>
-    </body>
-    </html>
-  `;
+              ${productThumb ? `
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 auto 20px auto;">
+                <tr>
+                  <td align="center">
+                    <a href="${productUrl}" target="_blank" style="display: inline-block; text-decoration: none;">
+                      <img src="${productThumb}" alt="${product.name}" width="380" border="0" style="display: block; width: 100%; max-width: 380px; height: auto; max-height: 360px; border-radius: 12px; border: 1px solid #E8DEC8; margin: 0 auto;" />
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              ` : ''}
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 440px; margin: 0 auto 20px auto; background-color: #FAF7F0; border: 1px solid #E8DEC8; border-radius: 12px; text-align: left;">
+                <tr>
+                  <td style="padding: 16px 20px; font-size: 13px; line-height: 1.8; color: #5A4F46;">
+                    ${displayPrice > 0 ? `<div style="margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #E8DEC8; font-size: 16px; color: #193C32;"><strong>Showroom Rate:</strong> <span style="font-weight: 800; color: #9C7126;">${formatINR(displayPrice)}</span></div>` : ''}
+                    <div><strong>SKU Code:</strong> <span style="color: #2D211C;">${product.sku || 'N/A'}</span></div>
+                    <div><strong>Metal & Purity:</strong> <span style="color: #2D211C;">${product.metal || 'Gold'} (${product.purity || '22K'})</span></div>
+                    <div><strong>Weight:</strong> <span style="color: #2D211C;">${product.weight ? product.weight + ' grams' : 'Standard'}</span></div>
+                    <div><strong>Category:</strong> <span style="color: #2D211C; text-transform: capitalize;">${product.category || 'Jewellery'}</span></div>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 auto 24px auto; max-width: 460px; font-size: 13px; line-height: 1.6; color: #5A4F46;">
+                ${product.description || 'Exquisitely handcrafted piece with royal finish and certified government BIS hallmark purity.'}
+              </p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center" style="padding-bottom: 10px;">
+                    <a href="${productUrl}" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #193C32; color: #FAF7F0 !important; text-decoration: none; padding: 14px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; box-sizing: border-box;">
+                      ✨ View Jewellery Details
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <a href="${whatsappUrl}" target="_blank" style="display: block; width: 100%; max-width: 320px; background-color: #25D366; color: #FFFFFF !important; text-decoration: none; padding: 13px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-align: center; box-sizing: border-box;">
+                      💬 Enquire on WhatsApp
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #1C1614; color: #A6978C; padding: 24px 20px; text-align: center; font-size: 11px; line-height: 1.6;">
+              <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 14px; color: #FAF7F0; font-weight: 600; margin-bottom: 4px;">${storeName}</div>
+              <div style="color: #C49338; font-weight: 600; margin-bottom: 4px;">${storeLocation}</div>
+              <div style="color: #74685F;">Phone / WhatsApp: +91 ${storePhone} • Email: tirupatijewellers45@gmail.com</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 };
 
 const notifySubscribersDailyRates = async (rates) => {
@@ -805,13 +862,51 @@ const notifySubscribersNewProduct = async (product) => {
     const emailList = activeSubscribers.map((s) => s.email);
     const storeName = process.env.STORE_NAME || 'TIRUPATI JEWELLERS';
     const emailSubject = `✨ New Arrival: ${product.name} – ${storeName}`;
-    const emailHtml = generateNewProductEmailHtml(product);
+
+    // Attach compressed image inline via CID when using Vercel Relay / SMTP so Gmail displays it instantly
+    let attachments = undefined;
+    let useCid = false;
+    const rawThumb = product.thumbnailImage || (product.images && product.images[0]) || '';
+    const usesCidTransport =
+      !process.env.BREVO_API_KEY &&
+      !process.env.RESEND_API_KEY &&
+      !process.env.GOOGLE_SCRIPT_MAIL_URL;
+
+    if (usesCidTransport && rawThumb && rawThumb.includes('/uploads/')) {
+      try {
+        const filename = path.basename(rawThumb.split('?')[0]);
+        const mediaDoc = await Media.findOne({ filename }).select('+data mimeType filename');
+        if (mediaDoc && mediaDoc.data && mediaDoc.data.length > 0 && mediaDoc.data.length < 1500 * 1024) {
+          attachments = [
+            {
+              filename: mediaDoc.filename || 'jewellery.jpg',
+              content: mediaDoc.data.toString('base64'),
+              encoding: 'base64',
+              contentType: mediaDoc.mimeType || 'image/jpeg',
+              cid: 'product-photo',
+            },
+          ];
+          useCid = true;
+        }
+      } catch (imgErr) {
+        console.warn('[NotificationService] Could not attach inline product image:', imgErr.message);
+      }
+    }
+
+    const emailHtml = generateNewProductEmailHtml(
+      product,
+      undefined,
+      undefined,
+      undefined,
+      useCid ? 'cid:product-photo' : undefined
+    );
 
     const dispatchResult = await dispatchEmails(
       emailList.map((email) => ({
         to: email,
         subject: emailSubject,
         html: emailHtml,
+        attachments,
       })),
       `${storeName}, Behror`
     );

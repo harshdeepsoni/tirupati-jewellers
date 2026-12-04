@@ -22,8 +22,7 @@ const generateToken = (admin) => {
       role: admin.role,
       tokenVersion: admin.tokenVersion || 0,
     },
-    secret,
-    { expiresIn: '24h' }
+    secret
   );
 };
 
@@ -34,8 +33,7 @@ const generateUserToken = (user) => {
       id: user._id,
       role: user.role || 'customer',
     },
-    secret,
-    { expiresIn: '30d' }
+    secret
   );
 };
 

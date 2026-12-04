@@ -1,8 +1,51 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const sharp = require('sharp');
 const Media = require('../models/Media');
 const { logActivity } = require('../utils/activityLogger');
+
+// In-memory LRU image cache so Render serves product photos from RAM (<2ms) without querying Atlas repeatedly
+const MAX_CACHE_ENTRIES = 80;
+const mediaCache = new Map();
+
+const setCachedMedia = (filename, entry) => {
+  if (mediaCache.has(filename)) {
+    mediaCache.delete(filename);
+  } else if (mediaCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = mediaCache.keys().next().value;
+    mediaCache.delete(oldestKey);
+  }
+  mediaCache.set(filename, entry);
+};
+
+// Optimize large phone/camera/PNG images (5MB+ -> ~80-150KB crisp progressive JPEG)
+const optimizeImageBuffer = async (buffer, originalMime) => {
+  try {
+    const optimized = await sharp(buffer)
+      .rotate()
+      .resize({
+        width: 1200,
+        height: 1200,
+        fit: 'inside',
+        withoutEnlargement: true,
+      })
+      .flatten({ background: '#FAF7F0' })
+      .jpeg({
+        quality: 84,
+        progressive: true,
+        mozjpeg: true,
+      })
+      .toBuffer();
+
+    if (optimized && optimized.length > 0 && optimized.length < buffer.length) {
+      return { buffer: optimized, mimeType: 'image/jpeg' };
+    }
+    return { buffer, mimeType: originalMime || 'image/jpeg' };
+  } catch (err) {
+    return { buffer, mimeType: originalMime || 'image/jpeg' };
+  }
+};
 
 // Verify binary magic numbers of image files to prevent MIME-spoofing
 const verifyImageSignature = (buffer) => {
@@ -63,13 +106,15 @@ const uploadMedia = async (req, res) => {
       }
 
       const rawExt = path.extname(file.originalname || '').toLowerCase();
-      const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(rawExt)
-        ? rawExt
-        : file.mimetype === 'image/png'
-          ? '.png'
-          : file.mimetype === 'image/webp'
-            ? '.webp'
-            : '.jpg';
+      const { buffer: finalBuffer, mimeType: finalMime } = await optimizeImageBuffer(
+        fileBuffer,
+        file.mimetype || 'image/jpeg'
+      );
+      const safeExt = finalMime === 'image/jpeg'
+        ? '.jpg'
+        : ['.jpg', '.jpeg', '.png', '.webp'].includes(rawExt)
+          ? rawExt
+          : '.jpg';
       const safeHash = crypto.randomBytes(12).toString('hex');
       const generatedFilename = file.filename || `tj_${Date.now()}_${safeHash}${safeExt}`;
 
@@ -84,13 +129,19 @@ const uploadMedia = async (req, res) => {
         filename: generatedFilename,
         originalName: file.originalname,
         url: fileUrl,
-        mimeType: file.mimetype || 'image/jpeg',
-        size: file.size || fileBuffer.length,
-        data: fileBuffer,
+        mimeType: finalMime,
+        size: finalBuffer.length,
+        data: finalBuffer,
         folder,
         title: req.body.title || file.originalname,
         altText: req.body.altText || '',
         uploadedBy: req.admin?.name || 'Admin',
+      });
+
+      setCachedMedia(generatedFilename, {
+        data: finalBuffer,
+        mimeType: finalMime,
+        etag: `"tj-${generatedFilename}-${finalBuffer.length}"`,
       });
 
       const cleanRecord = media.toObject();
@@ -219,6 +270,7 @@ const deleteMedia = async (req, res) => {
     }
 
     await Media.findByIdAndDelete(req.params.id);
+    mediaCache.delete(media.filename);
 
     await logActivity(req, 'MEDIA_DELETE', media.filename, {
       title: media.title,
@@ -234,7 +286,7 @@ const deleteMedia = async (req, res) => {
   }
 };
 
-// @desc    Serve uploaded media binary from MongoDB (with disk fallback)
+// @desc    Serve uploaded media binary from RAM cache / MongoDB (with disk fallback)
 // @route   GET /uploads/:filename | GET /api/media/file/:filename
 // @access  Public
 const serveMediaByFilename = async (req, res) => {
@@ -244,10 +296,38 @@ const serveMediaByFilename = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Media file not found.' });
     }
 
+    const cached = mediaCache.get(filename);
+    if (cached) {
+      if (req.headers['if-none-match'] === cached.etag) {
+        return res.status(304).end();
+      }
+      res.setHeader('Content-Type', cached.mimeType);
+      res.setHeader('Content-Length', cached.data.length);
+      res.setHeader('ETag', cached.etag);
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.send(cached.data);
+    }
+
     const media = await Media.findOne({ filename }).select('+data mimeType filename');
     if (media && media.data) {
-      res.setHeader('Content-Type', media.mimeType || 'image/jpeg');
+      const mimeType = media.mimeType || 'image/jpeg';
+      const etag = `"tj-${filename}-${media.data.length}"`;
+
+      setCachedMedia(filename, {
+        data: media.data,
+        mimeType,
+        etag,
+      });
+
+      if (req.headers['if-none-match'] === etag) {
+        return res.status(304).end();
+      }
+
+      res.setHeader('Content-Type', mimeType);
       res.setHeader('Content-Length', media.data.length);
+      res.setHeader('ETag', etag);
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       res.setHeader('X-Content-Type-Options', 'nosniff');

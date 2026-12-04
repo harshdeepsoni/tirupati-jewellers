@@ -9,13 +9,12 @@ const {
   changePassword,
 } = require('../controllers/authController');
 const { protectAdmin, protectUser } = require('../middleware/authMiddleware');
-const { loginLimiter, publicFormLimiter } = require('../middleware/securityMiddleware');
 
 // Customer Registration
-router.post('/register', publicFormLimiter, registerCustomer);
+router.post('/register', registerCustomer);
 
 // Unified Login (Supports Customer & Admin)
-router.post('/login', loginLimiter, loginUnified);
+router.post('/login', loginUnified);
 
 // Logout (Revocation)
 router.post('/logout', protectAdmin, logoutAdmin);
