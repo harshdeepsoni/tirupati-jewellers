@@ -21,7 +21,6 @@ const GoldCollection = () => {
   const initialSearch = searchParams.get('search') || '';
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedPurity, setSelectedPurity] = useState('All');
   const [selectedOccasion, setSelectedOccasion] = useState('All');
   const [sortBy, setSortBy] = useState('latest');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
@@ -87,10 +86,6 @@ const GoldCollection = () => {
         if (!matchesSelectedCategory(p, selectedCategory)) {
           return false;
         }
-        // Purity filter
-        if (selectedPurity !== 'All' && p.purity !== selectedPurity) {
-          return false;
-        }
         // Occasion filter
         if (selectedOccasion !== 'All' && p.occasion !== selectedOccasion) {
           return false;
@@ -120,11 +115,10 @@ const GoldCollection = () => {
         if (sortBy === 'weight-desc') return b.weight - a.weight;
         return 0; // latest/default
       });
-  }, [allGold, selectedCategory, selectedPurity, selectedOccasion, onlyNewArrivals, maxPrice, searchQuery, sortBy]);
+  }, [allGold, selectedCategory, selectedOccasion, onlyNewArrivals, maxPrice, searchQuery, sortBy]);
 
   const resetFilters = () => {
     setSelectedCategory('All');
-    setSelectedPurity('All');
     setSelectedOccasion('All');
     setSortBy('latest');
     setSearchQuery('');
@@ -252,29 +246,6 @@ const GoldCollection = () => {
               </div>
             </div>
 
-            {/* Purity Filter */}
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#2D211C] mb-3">
-                Gold Purity
-              </h4>
-              <div className="grid grid-cols-2 gap-2">
-                {['All', '24K', '22K', '18K'].map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setSelectedPurity(p)}
-                    className={`py-2 px-3 text-xs font-medium border transition-colors ${
-                      selectedPurity === p
-                        ? 'bg-[#193C32] border-[#193C32] text-white'
-                        : 'bg-white border-[#EEE2C9] text-[#74685F] hover:border-[#C49338]'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Occasion Filter */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#2D211C] mb-3">
@@ -343,12 +314,6 @@ const GoldCollection = () => {
                 <span className="inline-flex items-center gap-1 bg-[#F0E7D6] border border-[#EEE2C9] text-[#2D211C] px-2.5 py-1">
                   Category: {selectedCategory}
                   <button onClick={() => setSelectedCategory('All')}><X className="w-3 h-3" /></button>
-                </span>
-              )}
-              {selectedPurity !== 'All' && (
-                <span className="inline-flex items-center gap-1 bg-[#F0E7D6] border border-[#EEE2C9] text-[#2D211C] px-2.5 py-1">
-                  Purity: {selectedPurity}
-                  <button onClick={() => setSelectedPurity('All')}><X className="w-3 h-3" /></button>
                 </span>
               )}
               {selectedOccasion !== 'All' && (

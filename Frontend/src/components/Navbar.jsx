@@ -163,11 +163,11 @@ const Navbar = () => {
           Right: Search | Contact & Enquiry | Wishlist | Cart
       ───────────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 bg-[#FAF7F0] border-b border-[#EEE2C9]">
-        <div className="w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-12">
-          <div className="h-[60px] sm:h-[72px] lg:h-[82px] flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
+        <div className="w-full max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
+          <div className="h-[60px] sm:h-[72px] lg:h-[82px] grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3 lg:gap-4">
 
             {/* Mobile Left Quick Menu Pill (visible on mobile only) */}
-            <div className="lg:hidden flex-1 flex items-center justify-start">
+            <div className="lg:hidden flex items-center justify-start min-w-0">
               <button
                 onClick={() => setMobileMenuOpen(true)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F0E7D6] text-[#2D211C] border border-[#DDD4C0] text-[10.5px] font-medium hover:text-[#C49338]"
@@ -178,8 +178,8 @@ const Navbar = () => {
               </button>
             </div>
 
-            {/* Left Nav (Desktop flex-1 justify-start): Starts right from left corner, beautifully filling the navbar */}
-            <nav className="hidden lg:flex items-center justify-start gap-4 xl:gap-6 2xl:gap-7 text-[13px] font-sans text-[#2D211C] flex-1">
+            {/* Left Nav (Desktop col 1 of symmetric 1fr_auto_1fr grid) */}
+            <nav className="hidden lg:flex items-center justify-start gap-3 xl:gap-5 2xl:gap-6 text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0">
 
               {/* "All Categories" Dropdown Trigger */}
               <div className="relative" ref={megaMenuRef}>
@@ -329,34 +329,34 @@ const Navbar = () => {
               ))}
             </nav>
 
-            {/* Center Brand Logo (User's Official 3D Gold Logo with TJ Crown) */}
-            <div className="flex-initial text-center py-1 flex items-center justify-center flex-shrink-0 px-1 sm:px-2 lg:px-6">
+            {/* Center Brand Logo (Locked mathematically dead-center) */}
+            <div className="text-center py-1 flex items-center justify-center flex-shrink-0 px-2 lg:px-4">
               <Link to="/" className="inline-flex items-center justify-center group">
                 <img
                   src={theme?.branding?.logoUrl || '/tirupati-gold-logo.png'}
                   alt={theme?.branding?.brandName || 'Tirupati Jewellers'}
-                  className="h-10 sm:h-12 md:h-14 lg:h-[62px] w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                  className="h-10 sm:h-12 md:h-14 lg:h-[60px] w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </Link>
             </div>
 
-            {/* Right Action Links: Permanent Inline Search Bar | Contact & Enquiry | Wishlist | Cart */}
-            <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-6 flex-1 justify-end text-[13px] font-sans text-[#2D211C]">
+            {/* Right Action Links: Compact Search Bar | Contact & Enquiry | Wishlist | Cart */}
+            <div className="hidden lg:flex items-center gap-2.5 xl:gap-4 2xl:gap-5 justify-end text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0">
 
-              {/* Permanent Inline Search Bar (Directly visible in navbar as requested) */}
-              <div className="relative w-48 xl:w-60 2xl:w-72" ref={searchContainerRef}>
+              {/* Compact Inline Search Bar */}
+              <div className="relative w-28 xl:w-36 2xl:w-44 shrink-0" ref={searchContainerRef}>
                 <div className="relative flex items-center">
-                  <SearchIcon className="w-3.5 h-3.5 text-[#8C7E72] absolute left-3 pointer-events-none" />
+                  <SearchIcon className="w-3 h-3 text-[#8C7E72] absolute left-2.5 pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Search gold, silver, rings..."
+                    placeholder="Search..."
                     value={searchQuery}
                     onFocus={() => setSearchFocused(true)}
                     onChange={(e) => {
                       setSearchQuery(e.target.value);
                       setSearchFocused(true);
                     }}
-                    className="w-full bg-white/90 hover:bg-white focus:bg-white text-[12px] text-[#2D211C] placeholder:text-[#9A8F85] pl-8 pr-7 py-2 rounded-full border border-[#DDD4C0] focus:outline-none focus:border-[#C49338] transition-all shadow-xs"
+                    className="w-full bg-white/90 hover:bg-white focus:bg-white text-[11.5px] text-[#2D211C] placeholder:text-[#9A8F85] pl-7 pr-6 py-1.5 rounded-full border border-[#DDD4C0] focus:outline-none focus:border-[#C49338] transition-all shadow-xs"
                   />
                   {searchQuery && (
                     <button
@@ -406,15 +406,16 @@ const Navbar = () => {
               {/* Contact & Enquiry */}
               <Link
                 to="/contact"
-                className="hover:text-[#C49338] transition-colors whitespace-nowrap font-medium text-[13px]"
+                className="hover:text-[#C49338] transition-colors whitespace-nowrap font-medium text-[12px] xl:text-[13px]"
               >
-                Contact & Enquiry
+                <span className="xl:hidden">Enquiry</span>
+                <span className="hidden xl:inline">Contact & Enquiry</span>
               </Link>
 
               {/* Wishlist */}
               <Link
                 to="/wishlist"
-                className="hover:text-[#C49338] transition-colors whitespace-nowrap font-medium text-[13px]"
+                className="hover:text-[#C49338] transition-colors whitespace-nowrap font-medium text-[12px] xl:text-[13px]"
               >
                 Wishlist {wishlistCount > 0 ? `(${wishlistCount})` : ''}
               </Link>

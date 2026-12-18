@@ -21,7 +21,6 @@ const SilverCollection = () => {
   const initialSearch = searchParams.get('search') || '';
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedPurity, setSelectedPurity] = useState('All');
   const [selectedOccasion, setSelectedOccasion] = useState('All');
   const [sortBy, setSortBy] = useState('latest');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
@@ -86,10 +85,6 @@ const SilverCollection = () => {
         if (!matchesSelectedCategory(p, selectedCategory)) {
           return false;
         }
-        // Purity filter
-        if (selectedPurity !== 'All' && p.purity !== selectedPurity) {
-          return false;
-        }
         // Occasion filter
         if (selectedOccasion !== 'All' && p.occasion !== selectedOccasion) {
           return false;
@@ -119,11 +114,10 @@ const SilverCollection = () => {
         if (sortBy === 'weight-desc') return b.weight - a.weight;
         return 0;
       });
-  }, [allSilver, selectedCategory, selectedPurity, selectedOccasion, onlyNewArrivals, maxPrice, searchQuery, sortBy]);
+  }, [allSilver, selectedCategory, selectedOccasion, onlyNewArrivals, maxPrice, searchQuery, sortBy]);
 
   const resetFilters = () => {
     setSelectedCategory('All');
-    setSelectedPurity('All');
     setSelectedOccasion('All');
     setSortBy('latest');
     setSearchQuery('');
@@ -249,29 +243,6 @@ const SilverCollection = () => {
               </div>
             </div>
 
-            {/* Purity Filter */}
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#2D211C] mb-3">
-                Silver Purity
-              </h4>
-              <div className="grid grid-cols-2 gap-2">
-                {['All', '92.5 Sterling', '99.9 Pure Silver'].map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setSelectedPurity(p)}
-                    className={`py-2 px-2.5 text-[11px] font-medium border transition-colors text-center truncate ${
-                      selectedPurity === p
-                        ? 'bg-[#193C32] border-[#193C32] text-white'
-                        : 'bg-white border-[#EEE2C9] text-[#74685F] hover:border-[#C49338]'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Occasion Filter */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-[#2D211C] mb-3">
@@ -340,12 +311,6 @@ const SilverCollection = () => {
                 <span className="inline-flex items-center gap-1 bg-[#F0E7D6] border border-[#EEE2C9] text-[#2D211C] px-2.5 py-1">
                   Category: {selectedCategory}
                   <button onClick={() => setSelectedCategory('All')}><X className="w-3 h-3" /></button>
-                </span>
-              )}
-              {selectedPurity !== 'All' && (
-                <span className="inline-flex items-center gap-1 bg-[#F0E7D6] border border-[#EEE2C9] text-[#2D211C] px-2.5 py-1">
-                  Purity: {selectedPurity}
-                  <button onClick={() => setSelectedPurity('All')}><X className="w-3 h-3" /></button>
                 </span>
               )}
             </div>
