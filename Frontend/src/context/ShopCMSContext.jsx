@@ -4,9 +4,15 @@ import { API_BASE } from '../config/api';
 const ShopCMSContext = createContext();
 
 export const ShopCMSProvider = ({ children }) => {
-  const [theme, setTheme] = useState(null);
-  const [homepageConfig, setHomepageConfig] = useState(null);
-  const [liveRates, setLiveRates] = useState(null);
+  const [theme, setTheme] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tj_cms_theme') || 'null'); } catch { return null; }
+  });
+  const [homepageConfig, setHomepageConfig] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tj_cms_homepage') || 'null'); } catch { return null; }
+  });
+  const [liveRates, setLiveRates] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('tj_cms_rates') || 'null'); } catch { return null; }
+  });
   const [loadingCMS, setLoadingCMS] = useState(true);
 
   // Generate or retrieve privacy-respecting anonymous visitor ID
@@ -19,34 +25,37 @@ export const ShopCMSProvider = ({ children }) => {
     return vid;
   };
 
-  // Fetch initial theme, rates, and homepage config
+  // Fetch initial theme, rates, and homepage config IN PARALLEL for instant load
   const fetchCMSData = async () => {
     try {
-      // 1. Theme
-      const themeRes = await fetch(`${API_BASE}/theme`).catch(() => null);
+      const [themeRes, ratesRes, homeRes] = await Promise.all([
+        fetch(`${API_BASE}/theme`).catch(() => null),
+        fetch(`${API_BASE}/rates`).catch(() => null),
+        fetch(`${API_BASE}/homepage`).catch(() => null),
+      ]);
+
       if (themeRes && themeRes.ok) {
         const themeData = await themeRes.json();
         if (themeData.theme) {
           setTheme(themeData.theme);
           applyCSSVariables(themeData.theme.colors);
+          try { localStorage.setItem('tj_cms_theme', JSON.stringify(themeData.theme)); } catch {}
         }
       }
 
-      // 2. Rates
-      const ratesRes = await fetch(`${API_BASE}/rates`).catch(() => null);
       if (ratesRes && ratesRes.ok) {
         const ratesData = await ratesRes.json();
         if (ratesData.rates) {
           setLiveRates(ratesData.rates);
+          try { localStorage.setItem('tj_cms_rates', JSON.stringify(ratesData.rates)); } catch {}
         }
       }
 
-      // 3. Homepage Config
-      const homeRes = await fetch(`${API_BASE}/homepage`).catch(() => null);
       if (homeRes && homeRes.ok) {
         const homeData = await homeRes.json();
         if (homeData.config) {
           setHomepageConfig(homeData.config);
+          try { localStorage.setItem('tj_cms_homepage', JSON.stringify(homeData.config)); } catch {}
         }
       }
     } catch (err) {

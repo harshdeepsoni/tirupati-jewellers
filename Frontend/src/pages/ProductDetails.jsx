@@ -22,6 +22,22 @@ import { useShopCMS } from '../context/ShopCMSContext';
 import { formatINR, generateProductWhatsAppUrl, resolveImageUrl } from '../utils/priceCalculator';
 import { API_BASE } from '../config/api';
 
+const getCachedProduct = (identifier) => {
+  try {
+    const direct = sessionStorage.getItem(`tj_product_${identifier}`);
+    if (direct) return JSON.parse(direct);
+    for (const key of ['tj_cache_Gold', 'tj_cache_Silver']) {
+      const listRaw = sessionStorage.getItem(key);
+      if (listRaw) {
+        const list = JSON.parse(listRaw);
+        const match = list.find((p) => p.id === identifier || p._id === identifier || p.sku === identifier);
+        if (match) return match;
+      }
+    }
+  } catch {}
+  return null;
+};
+
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -29,7 +45,10 @@ const ProductDetails = () => {
   const { trackProductView } = useShopCMS();
 
   const staticProduct = getProductById(id);
-  const [product, setProduct] = useState(staticProduct);
+  const initialProduct = getCachedProduct(id) || staticProduct || null;
+  const [product, setProduct] = useState(initialProduct);
+  const [loading, setLoading] = useState(!initialProduct);
+  const [similarDb, setSimilarDb] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
   const [imgError, setImgError] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -38,17 +57,32 @@ const ProductDetails = () => {
     setImgError(false);
   }, [selectedImage, product?.id]);
 
-  // Fetch product from backend DB or fall back to static
+  // Fetch product from backend DB (with instant cache + skeleton while loading)
   useEffect(() => {
+    let cancelled = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setSelectedImage(0);
 
-    fetch(`${API_BASE}/products/${id}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((data) => {
+    const cached = getCachedProduct(id) || getProductById(id) || null;
+    setProduct(cached);
+    setLoading(!cached);
+
+    const loadProduct = async (attempt = 0) => {
+      try {
+        const res = await fetch(`${API_BASE}/products/${encodeURIComponent(id)}`);
+        if (!res.ok) {
+          if (res.status >= 500 && attempt < 1) {
+            await new Promise((r) => setTimeout(r, 1500));
+            return loadProduct(attempt + 1);
+          }
+          throw new Error('Not found');
+        }
+        const data = await res.json();
+        if (cancelled) return;
+
         if (data && data.product) {
           const p = data.product;
-          setProduct({
+          const mapped = {
             id: p.sku || p._id,
             name: p.name,
             category: p.category,
@@ -66,26 +100,96 @@ const ProductDetails = () => {
             isFeatured: !!p.isFeatured,
             inStock: p.inStock,
             stockQuantity: p.stockQuantity,
-            images: p.images && p.images.length > 0 ? p.images : (staticProduct?.images || [p.thumbnailImage || '']),
+            images: p.images && p.images.length > 0 ? p.images : (p.thumbnailImage ? [p.thumbnailImage] : (staticProduct?.images || [])),
             description: p.description || staticProduct?.description || '',
-          });
+          };
+          setProduct(mapped);
+          try { sessionStorage.setItem(`tj_product_${id}`, JSON.stringify(mapped)); } catch {}
 
-          // Track product view in database analytics
           if (trackProductView) {
             trackProductView(p.sku || p._id, p.name);
           }
+
+          // Load live similar items in background
+          fetch(`${API_BASE}/products?metal=${encodeURIComponent(p.metal || 'Gold')}&limit=8`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((simData) => {
+              if (!cancelled && simData?.products) {
+                setSimilarDb(
+                  simData.products
+                    .filter((sp) => (sp.sku || sp._id) !== mapped.id)
+                    .slice(0, 4)
+                    .map((sp) => ({
+                      id: sp.sku || sp._id,
+                      name: sp.name,
+                      category: sp.category,
+                      categorySlug: sp.subcategory || sp.category,
+                      metal: sp.metal,
+                      purity: sp.purity,
+                      weight: sp.weight,
+                      price: sp.fixedPrice || sp.estimatedPrice || sp.calculatedPrice || 0,
+                      images: sp.images?.length ? sp.images : sp.thumbnailImage ? [sp.thumbnailImage] : [],
+                    }))
+                );
+              }
+            })
+            .catch(() => {});
         } else if (staticProduct) {
           setProduct(staticProduct);
           if (trackProductView) trackProductView(staticProduct.id, staticProduct.name);
+        } else {
+          setProduct(null);
         }
-      })
-      .catch(() => {
-        if (staticProduct) {
-          setProduct(staticProduct);
-          if (trackProductView) trackProductView(staticProduct.id, staticProduct.name);
+      } catch {
+        if (!cancelled && attempt < 1 && !cached) {
+          await new Promise((r) => setTimeout(r, 1500));
+          return loadProduct(attempt + 1);
         }
-      });
+        if (!cancelled && !cached) {
+          setProduct(staticProduct || null);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    loadProduct();
+    return () => { cancelled = true; };
   }, [id]);
+
+  if (loading && !product) {
+    return (
+      <div className="bg-[#FAF7F0] text-[#2D211C] min-h-screen pb-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 border-b border-[#EEE2C9]">
+          <div className="h-4 w-48 bg-[#E8DEC8] rounded animate-pulse" />
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-6 space-y-4">
+              <div className="aspect-square w-full bg-[#F0E7D6] border border-[#EEE2C9] animate-pulse flex items-center justify-center">
+                <div className="text-center space-y-2">
+                  <Sparkles className="w-8 h-8 text-[#C49338] mx-auto animate-spin" />
+                  <p className="text-xs text-[#74685F] font-sans">Loading jewellery details...</p>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-6 space-y-5">
+              <div className="h-5 w-32 bg-[#E8DEC8] rounded animate-pulse" />
+              <div className="h-10 w-3/4 bg-[#E8DEC8] rounded animate-pulse" />
+              <div className="h-12 w-56 bg-[#F0E7D6] border border-[#DDD4C0] rounded-xl animate-pulse" />
+              <div className="h-12 w-full bg-[#193C32]/20 rounded animate-pulse" />
+              <div className="grid grid-cols-2 gap-3 pt-4">
+                <div className="h-20 bg-[#F0E7D6] rounded animate-pulse" />
+                <div className="h-20 bg-[#F0E7D6] rounded animate-pulse" />
+                <div className="h-20 bg-[#F0E7D6] rounded animate-pulse" />
+                <div className="h-20 bg-[#F0E7D6] rounded animate-pulse" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -105,10 +209,12 @@ const ProductDetails = () => {
   const wishlisted = isInWishlist(product.id);
   const whatsappUrl = generateProductWhatsAppUrl(product, window.location.href);
 
-  // Similar products from same category or metal
-  const similarProducts = PRODUCTS.filter(
-    (p) => p.id !== product.id && (p.category === product.category || p.metal === product.metal)
-  ).slice(0, 4);
+  // Similar products from live DB first, fallback to static
+  const similarProducts = similarDb.length > 0
+    ? similarDb
+    : PRODUCTS.filter(
+        (p) => p.id !== product.id && (p.category === product.category || p.metal === product.metal)
+      ).slice(0, 4);
 
   const handleCopyLink = () => {
     try {

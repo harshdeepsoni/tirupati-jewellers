@@ -154,4 +154,7 @@ productSchema.pre('save', function (next) {
   next();
 });
 
+productSchema.index({ status: 1, metal: 1, createdAt: -1 });
+productSchema.index({ slug: 1 });
+
 module.exports = mongoose.model('Product', productSchema);

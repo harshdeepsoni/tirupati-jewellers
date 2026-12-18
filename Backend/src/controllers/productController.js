@@ -73,17 +73,22 @@ const getProducts = async (req, res) => {
     else if (sort === 'views_desc') sortOption = { viewsCount: -1 };
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const totalCount = await Product.countDocuments(query);
-    const products = await Product.find(query)
-      .sort(sortOption)
-      .skip(skip)
-      .limit(parseInt(limit));
+    const [totalCount, products, latestRate] = await Promise.all([
+      Product.countDocuments(query),
+      Product.find(query)
+        .sort(sortOption)
+        .skip(skip)
+        .limit(parseInt(limit))
+        .lean(),
+      Rate.findOne().sort({ createdAt: -1 }).lean(),
+    ]);
 
-    // Get current rates for accurate dynamic pricing
-    let rates = await Rate.findOne().sort({ createdAt: -1 });
-    if (!rates) rates = DEFAULT_RATES;
-
+    const rates = latestRate || DEFAULT_RATES;
     const productsWithLivePrices = products.map((p) => attachLivePrice(p, rates));
+
+    if (adminView !== 'true') {
+      res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
+    }
 
     res.json({
       success: true,
@@ -107,17 +112,16 @@ const getProducts = async (req, res) => {
 const getProductById = async (req, res) => {
   try {
     const { identifier } = req.params;
-    let product = null;
+    const findProductPromise = identifier.match(/^[0-9a-fA-F]{24}$/)
+      ? Product.findById(identifier).lean()
+      : Product.findOne({
+          $or: [{ sku: identifier.toUpperCase() }, { slug: identifier.toLowerCase() }],
+        }).lean();
 
-    if (identifier.match(/^[0-9a-fA-F]{24}$/)) {
-      product = await Product.findById(identifier);
-    }
-
-    if (!product) {
-      product = await Product.findOne({
-        $or: [{ sku: identifier.toUpperCase() }, { slug: identifier.toLowerCase() }],
-      });
-    }
+    const [product, latestRate] = await Promise.all([
+      findProductPromise,
+      Rate.findOne().sort({ createdAt: -1 }).lean(),
+    ]);
 
     if (!product) {
       return res.status(404).json({
@@ -126,9 +130,9 @@ const getProductById = async (req, res) => {
       });
     }
 
-    let rates = await Rate.findOne().sort({ createdAt: -1 });
-    if (!rates) rates = DEFAULT_RATES;
+    const rates = latestRate || DEFAULT_RATES;
 
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
     res.json({
       success: true,
       product: attachLivePrice(product, rates),

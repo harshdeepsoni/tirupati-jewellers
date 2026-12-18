@@ -36,14 +36,23 @@ const GoldCollection = () => {
     setSearchQuery(search || '');
   }, [searchParams]);
 
-  const [dbGold, setDbGold] = useState([]);
+  const [dbGold, setDbGold] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem('tj_cache_Gold');
+      return cached ? JSON.parse(cached) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [loading, setLoading] = useState(() => dbGold.length === 0);
 
   // Fetch published products dynamically from backend
   useEffect(() => {
+    let cancelled = false;
     fetch(`${API_BASE}/products?metal=Gold&limit=500`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
-        if (data && data.products && data.products.length > 0) {
+        if (!cancelled && data && data.products && data.products.length > 0) {
           const mapped = data.products.map((p) => ({
             id: p.sku || p._id,
             name: p.name,
@@ -64,9 +73,14 @@ const GoldCollection = () => {
             description: p.description,
           }));
           setDbGold(mapped);
+          try { sessionStorage.setItem('tj_cache_Gold', JSON.stringify(mapped)); } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
   }, []);
 
   const allGold = useMemo(() => {
@@ -325,7 +339,17 @@ const GoldCollection = () => {
             </div>
 
             {/* Product Cards */}
-            {filteredProducts.length > 0 ? (
+            {loading && dbGold.length === 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7">
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <div key={n} className="space-y-2.5">
+                    <div className="aspect-square w-full bg-[#F0E7D6] animate-pulse" />
+                    <div className="h-4 w-3/4 bg-[#E8DEC8] rounded animate-pulse" />
+                    <div className="h-3 w-1/2 bg-[#E8DEC8] rounded animate-pulse" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredProducts.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 gap-5 sm:gap-7">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
