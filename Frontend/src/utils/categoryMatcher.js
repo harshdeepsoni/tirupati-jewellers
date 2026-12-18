@@ -77,3 +77,30 @@ export const matchesSelectedCategory = (product, selectedCategory) => {
 
   return false;
 };
+
+/**
+ * Infer a canonical category ID from a jewellery piece's title (for Admin UX & mismatch guard).
+ */
+export const inferCategoryFromName = (name = '') => {
+  const n = String(name).toLowerCase().trim();
+  if (!n) return '';
+
+  if (n.includes('jhumka')) return 'jhumka';
+  if (n.includes('earring') || n.includes('chandbali') || n.includes('top ') || n.includes('tops')) return 'earrings';
+  if (n.includes('mangalsutra')) return 'mangalsutra';
+  if (n.includes('nose pin') || n.includes('nosepin') || n.includes('nath')) return 'nose-pins';
+  if (n.includes('necklace') || n.includes('choker') || n.includes('chokar') || n.includes('haar')) return 'necklaces';
+  if (n.includes('ring') || n.includes('solitaire') || n.includes('angoothi')) return 'rings';
+  if (n.includes('kada')) return 'kada';
+  if (n.includes('bangle') || n.includes('chudi') || n.includes('patla')) return 'bangles';
+  if (n.includes('bracelet')) return 'bracelets';
+  if (n.includes('chain')) return 'chains';
+  if (n.includes('pendant') || n.includes('locket')) return 'pendants';
+  if (n.includes('bridal')) return 'bridal';
+  if (n.includes('payal') || n.includes('anklet')) return 'payal';
+  if (n.includes('bichhiya')) return 'bichhiya';
+  if (n.includes('coin')) return 'silver-coins';
+  if (n.includes('idol') || n.includes('murti')) return 'idols';
+  if (n.includes('pooja') || n.includes('thali') || n.includes('diya')) return 'pooja-items';
+  return '';
+};

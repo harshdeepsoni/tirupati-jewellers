@@ -5,6 +5,23 @@ const { DEFAULT_RATES } = require('./rateController');
 const { logActivity } = require('../utils/activityLogger');
 const { notifySubscribersNewProduct } = require('../utils/notificationService');
 
+const normalizeProductCategory = (rawCat = '', name = '') => {
+  const c = String(rawCat || '').toLowerCase().trim();
+  if (c === 'nosepin' || c === 'nose pin' || c === 'nosepins') return 'nose-pins';
+  if (c === 'bracelet') return 'bracelets';
+  if (c === 'kadas' || c === 'kadas for mens' || c === 'kadas for men') return 'kada';
+  if (c) return c;
+
+  const n = String(name || '').toLowerCase();
+  if (n.includes('earring')) return 'earrings';
+  if (n.includes('ring')) return 'rings';
+  if (n.includes('necklace') || n.includes('choker') || n.includes('chokar')) return 'necklaces';
+  if (n.includes('mangalsutra')) return 'mangalsutra';
+  if (n.includes('kada')) return 'kada';
+  if (n.includes('bangle')) return 'bangles';
+  return 'rings';
+};
+
 // Helper to attach dynamic price
 const attachLivePrice = (product, rates) => {
   const prodObj = product.toObject ? product.toObject() : { ...product };
@@ -205,7 +222,7 @@ const createProduct = async (req, res) => {
       name: name.trim(),
       metal: metal || 'Gold',
       purity: purity || (metal === 'Silver' ? '925' : '22K'),
-      category: category ? category.toLowerCase().trim() : 'rings',
+      category: normalizeProductCategory(category, name),
       subcategory: subcategory ? subcategory.trim() : '',
       weight: parseFloat(weight),
       size: size || '',

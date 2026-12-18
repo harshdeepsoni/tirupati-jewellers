@@ -37,7 +37,7 @@ const SilverCollection = () => {
 
   const [dbSilver, setDbSilver] = useState(() => {
     try {
-      const cached = sessionStorage.getItem('tj_cache_Silver');
+      const cached = sessionStorage.getItem('tj_cache_Silver_v2');
       return cached ? JSON.parse(cached) : [];
     } catch {
       return [];
@@ -72,7 +72,7 @@ const SilverCollection = () => {
             description: p.description,
           }));
           setDbSilver(mapped);
-          try { sessionStorage.setItem('tj_cache_Silver', JSON.stringify(mapped)); } catch {}
+          try { sessionStorage.setItem('tj_cache_Silver_v2', JSON.stringify(mapped)); } catch {}
         }
       })
       .catch(() => {})

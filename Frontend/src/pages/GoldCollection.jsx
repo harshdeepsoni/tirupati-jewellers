@@ -38,7 +38,7 @@ const GoldCollection = () => {
 
   const [dbGold, setDbGold] = useState(() => {
     try {
-      const cached = sessionStorage.getItem('tj_cache_Gold');
+      const cached = sessionStorage.getItem('tj_cache_Gold_v2');
       return cached ? JSON.parse(cached) : [];
     } catch {
       return [];
@@ -73,7 +73,7 @@ const GoldCollection = () => {
             description: p.description,
           }));
           setDbGold(mapped);
-          try { sessionStorage.setItem('tj_cache_Gold', JSON.stringify(mapped)); } catch {}
+          try { sessionStorage.setItem('tj_cache_Gold_v2', JSON.stringify(mapped)); } catch {}
         }
       })
       .catch(() => {})

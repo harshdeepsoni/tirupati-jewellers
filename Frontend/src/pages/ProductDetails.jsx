@@ -26,7 +26,7 @@ const getCachedProduct = (identifier) => {
   try {
     const direct = sessionStorage.getItem(`tj_product_${identifier}`);
     if (direct) return JSON.parse(direct);
-    for (const key of ['tj_cache_Gold', 'tj_cache_Silver']) {
+    for (const key of ['tj_cache_Gold_v2', 'tj_cache_Silver_v2']) {
       const listRaw = sessionStorage.getItem(key);
       if (listRaw) {
         const list = JSON.parse(listRaw);

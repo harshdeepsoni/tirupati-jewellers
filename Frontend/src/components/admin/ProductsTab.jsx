@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { formatINR, resolveImageUrl } from '../../utils/priceCalculator';
 import { compressImageForUpload } from '../../utils/imageOptimizer';
+import { inferCategoryFromName } from '../../utils/categoryMatcher';
 import { API_BASE } from '../../config/api';
 
 const COMMON_CATEGORIES = [
@@ -58,6 +59,7 @@ const ProductsTab = ({ token }) => {
   const [editingProduct, setEditingProduct] = useState(null);
   const [saving, setSaving] = useState(false);
   const [customCategoryText, setCustomCategoryText] = useState('');
+  const [categoryTouched, setCategoryTouched] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   // Form State
@@ -108,6 +110,7 @@ const ProductsTab = ({ token }) => {
   const handleOpenAdd = () => {
     setEditingProduct(null);
     setCustomCategoryText('');
+    setCategoryTouched(false);
     setFormData({
       sku: '',
       name: '',
@@ -126,6 +129,7 @@ const ProductsTab = ({ token }) => {
 
   const handleOpenEdit = (prod) => {
     setEditingProduct(prod);
+    setCategoryTouched(true);
     const isStandardCat = COMMON_CATEGORIES.some((c) => c.id === prod.category);
     if (!isStandardCat) {
       setCustomCategoryText(prod.category);
@@ -618,7 +622,15 @@ const ProductsTab = ({ token }) => {
                   type="text"
                   required
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    const detected = !editingProduct && !categoryTouched ? inferCategoryFromName(nextName) : '';
+                    setFormData((prev) => ({
+                      ...prev,
+                      name: nextName,
+                      category: detected || prev.category,
+                    }));
+                  }}
                   placeholder="e.g. Royal Rajputi Kundan Haar / Sterling Silver Payal"
                   className="w-full p-2.5 bg-white border border-[#DDD4C0] rounded-xl text-sm font-medium text-[#2D211C] focus:outline-none focus:border-[#C49338]"
                 />
@@ -632,7 +644,11 @@ const ProductsTab = ({ token }) => {
                 <select
                   required
                   value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  onWheel={(e) => e.currentTarget.blur()}
+                  onChange={(e) => {
+                    setCategoryTouched(true);
+                    setFormData({ ...formData, category: e.target.value });
+                  }}
                   className="w-full p-2.5 bg-white border border-[#DDD4C0] rounded-xl text-xs font-medium text-[#2D211C] focus:outline-none focus:border-[#C49338]"
                 >
                   <option value="">-- Select Jewellery Category --</option>
@@ -642,6 +658,29 @@ const ProductsTab = ({ token }) => {
                     </option>
                   ))}
                 </select>
+
+                {(() => {
+                  const suggested = inferCategoryFromName(formData.name);
+                  const compatibleKada = suggested === 'kada' && formData.category === 'bangles';
+                  if (suggested && formData.category && formData.category !== 'custom' && suggested !== formData.category && !compatibleKada) {
+                    const suggestedLabel = COMMON_CATEGORIES.find((c) => c.id === suggested)?.label || suggested;
+                    return (
+                      <div className="mt-2 p-2.5 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between gap-2 text-[11px] text-amber-900">
+                        <span>
+                          Name looks like <strong>{suggestedLabel}</strong>, please confirm category!
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, category: suggested }))}
+                          className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold shrink-0 cursor-pointer"
+                        >
+                          Switch to {suggestedLabel}
+                        </button>
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
 
                 {formData.category === 'custom' && (
                   <div className="mt-2">
