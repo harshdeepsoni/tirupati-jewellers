@@ -13,6 +13,7 @@ import ProductCard from '../components/ProductCard';
 import { getGoldProducts } from '../data/products';
 import { GOLD_CATEGORIES } from '../data/categories';
 import { API_BASE } from '../config/api';
+import { matchesSelectedCategory } from '../utils/categoryMatcher';
 
 const GoldCollection = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -40,7 +41,7 @@ const GoldCollection = () => {
 
   // Fetch published products dynamically from backend
   useEffect(() => {
-    fetch(`${API_BASE}/products?metal=Gold`)
+    fetch(`${API_BASE}/products?metal=Gold&limit=500`)
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
         if (data && data.products && data.products.length > 0) {
@@ -83,19 +84,8 @@ const GoldCollection = () => {
     return allGold
       .filter((p) => {
         // Category filter
-        if (selectedCategory !== 'All') {
-          const catLower = selectedCategory.toLowerCase();
-          const pCatLower = p.category.toLowerCase();
-          const pSlugLower = (p.categorySlug || '').toLowerCase();
-          const matches =
-            p.category === selectedCategory ||
-            pCatLower === catLower ||
-            pCatLower.includes(catLower) ||
-            pSlugLower.includes(catLower) ||
-            catLower.includes(pSlugLower);
-          if (!matches) {
-            return false;
-          }
+        if (!matchesSelectedCategory(p, selectedCategory)) {
+          return false;
         }
         // Purity filter
         if (selectedPurity !== 'All' && p.purity !== selectedPurity) {
@@ -241,20 +231,24 @@ const GoldCollection = () => {
                   <span>All Categories</span>
                   <span>({allGold.length})</span>
                 </button>
-                {GOLD_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.name)}
-                    className={`w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                      selectedCategory === cat.name
-                        ? 'bg-[#193C32] text-white font-medium'
-                        : 'text-[#74685F] hover:bg-white hover:text-[#2D211C]'
-                    }`}
-                  >
-                    <span className="truncate">{cat.name}</span>
-                  </button>
-                ))}
+                {GOLD_CATEGORIES.map((cat) => {
+                  const catCount = allGold.filter((p) => matchesSelectedCategory(p, cat.name)).length;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.name)}
+                      className={`w-full text-left px-3 py-1.5 text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                        selectedCategory === cat.name
+                          ? 'bg-[#193C32] text-white font-medium'
+                          : 'text-[#74685F] hover:bg-white hover:text-[#2D211C]'
+                      }`}
+                    >
+                      <span className="truncate">{cat.name}</span>
+                      <span className="text-[11px] opacity-80">({catCount})</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

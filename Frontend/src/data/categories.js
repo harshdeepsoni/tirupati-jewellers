@@ -140,6 +140,33 @@ export const SILVER_CATEGORIES = [
     image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=800&auto=format&fit=crop"
   },
   {
+    id: "silver-earrings",
+    name: "Silver Earrings",
+    slug: "earrings",
+    metal: "Silver",
+    itemCount: 24,
+    description: "Sterling silver & platinum-polish earrings, studs, and chandelier drops.",
+    image: "https://images.unsplash.com/photo-1748799026161-258b0d19f017?q=80&w=800&auto=format&fit=crop"
+  },
+  {
+    id: "silver-bangles",
+    name: "Silver Bangles & Kadas",
+    slug: "bangles",
+    metal: "Silver",
+    itemCount: 26,
+    description: "Handcrafted 925 sterling silver kadas, bangles, and devotional cuffs.",
+    image: "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=800&auto=format&fit=crop"
+  },
+  {
+    id: "silver-mangalsutra",
+    name: "Silver Mangalsutra",
+    slug: "mangalsutra",
+    metal: "Silver",
+    itemCount: 18,
+    description: "Oxidized and contemporary 925 sterling silver mangalsutras.",
+    image: "https://images.unsplash.com/photo-1779253806092-05bca568d85b?q=80&w=800&auto=format&fit=crop"
+  },
+  {
     id: "silver-chains",
     name: "Silver Chains",
     slug: "chains",

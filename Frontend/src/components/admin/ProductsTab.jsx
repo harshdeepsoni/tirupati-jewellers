@@ -22,15 +22,24 @@ import { compressImageForUpload } from '../../utils/imageOptimizer';
 import { API_BASE } from '../../config/api';
 
 const COMMON_CATEGORIES = [
-  { id: 'necklaces', label: 'Necklaces & Chokers' },
-  { id: 'bangles', label: 'Bangles & Kadas' },
   { id: 'rings', label: 'Rings' },
+  { id: 'necklaces', label: 'Necklaces & Chokers' },
   { id: 'earrings', label: 'Earrings & Jhumkas' },
-  { id: 'payal', label: 'Payals & Anklets' },
-  { id: 'bridal', label: 'Bridal Sets & Trousseau' },
-  { id: 'mangalsutra', label: 'Mangalsutras' },
+  { id: 'jhumka', label: 'Jhumkas' },
+  { id: 'bangles', label: 'Bangles' },
+  { id: 'kada', label: 'Kadas' },
   { id: 'chains', label: 'Gold & Silver Chains' },
-  { id: 'idols', label: 'Silver Idols & Coins' },
+  { id: 'bracelets', label: 'Bracelets' },
+  { id: 'mangalsutra', label: 'Mangalsutras' },
+  { id: 'pendants', label: 'Pendants' },
+  { id: 'nose-pins', label: 'Nose Pins' },
+  { id: 'bridal', label: 'Bridal Jewellery Sets' },
+  { id: 'payal', label: 'Payals & Anklets' },
+  { id: 'bichhiya', label: 'Silver Bichhiya' },
+  { id: 'silver-coins', label: 'Silver Coins' },
+  { id: 'idols', label: 'Silver Idols' },
+  { id: 'pooja-items', label: 'Silver Pooja Items' },
+  { id: 'silver-gifts', label: 'Silver Gifts & Utensils' },
   { id: 'custom', label: '+ Other / Custom Category' },
 ];
 
@@ -57,7 +66,7 @@ const ProductsTab = ({ token }) => {
     name: '',
     metal: 'Gold',
     purity: '22K',
-    category: 'necklaces',
+    category: '',
     weight: '',
     fixedPrice: '',
     images: '',
@@ -104,7 +113,7 @@ const ProductsTab = ({ token }) => {
       name: '',
       metal: metalFilter === 'Silver' ? 'Silver' : 'Gold',
       purity: metalFilter === 'Silver' ? '925' : '22K',
-      category: 'necklaces',
+      category: '',
       weight: '',
       fixedPrice: '',
       images: '',
@@ -168,6 +177,10 @@ const ProductsTab = ({ token }) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       alert('Please enter a jewellery name.');
+      return;
+    }
+    if (!formData.category) {
+      alert('Please select a jewellery category.');
       return;
     }
     if (!formData.weight || parseFloat(formData.weight) <= 0) {
@@ -617,10 +630,12 @@ const ProductsTab = ({ token }) => {
                   3. Category *
                 </label>
                 <select
+                  required
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                   className="w-full p-2.5 bg-white border border-[#DDD4C0] rounded-xl text-xs font-medium text-[#2D211C] focus:outline-none focus:border-[#C49338]"
                 >
+                  <option value="">-- Select Jewellery Category --</option>
                   {COMMON_CATEGORIES.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.label}
