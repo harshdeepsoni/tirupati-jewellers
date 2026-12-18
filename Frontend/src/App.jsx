@@ -8,6 +8,7 @@ import Navbar         from './components/Navbar';
 import CartDrawer     from './components/CartDrawer';
 import Footer         from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import ErrorBoundary  from './components/ErrorBoundary';
 
 import Home           from './pages/Home';
 import GoldCollection from './pages/GoldCollection';
@@ -76,6 +77,7 @@ function App() {
           <Router>
             <ScrollToTop />
             <AppLayout>
+              <ErrorBoundary>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/gold" element={<GoldCollection />} />
@@ -101,6 +103,7 @@ function App() {
                 <Route path="/admin" element={<Admin />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </ErrorBoundary>
             </AppLayout>
           </Router>
         </WishlistProvider>

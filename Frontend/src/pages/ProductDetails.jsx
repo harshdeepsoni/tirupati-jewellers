@@ -10,6 +10,7 @@ import {
   Truck, 
   RefreshCcw, 
   ArrowLeft, 
+  ArrowRight,
   Sparkles, 
   Check, 
   Share2,
@@ -308,6 +309,9 @@ const ProductDetails = () => {
                       src={resolveImageUrl(img)}
                       alt={`${product.name} thumbnail ${idx + 1}`}
                       className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
                     />
                   </button>
                 ))}
