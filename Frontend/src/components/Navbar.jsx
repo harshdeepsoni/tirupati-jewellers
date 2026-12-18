@@ -68,6 +68,8 @@ const Navbar = () => {
     { name: 'Necklaces', path: '/gold?category=necklaces' },
     { name: 'Earrings', path: '/gold?category=earrings' },
     { name: 'Bangles', path: '/gold?category=bangles' },
+    { name: 'Mangalsutra', path: '/gold?category=mangalsutra', desktopClass: 'hidden xl:inline-block' },
+    { name: 'Bridal', path: '/gold?category=bridal', desktopClass: 'hidden 2xl:inline-block' },
     { name: 'Silver', path: '/silver' },
   ];
 
@@ -178,8 +180,8 @@ const Navbar = () => {
               </button>
             </div>
 
-            {/* Left Nav (Desktop col 1 of symmetric 1fr_auto_1fr grid) */}
-            <nav className="hidden lg:flex items-center justify-start gap-3 xl:gap-5 2xl:gap-6 text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0">
+            {/* Left Nav (Desktop col 1 of symmetric 1fr_auto_1fr grid - evenly spaced, no gap before logo) */}
+            <nav className="hidden lg:flex items-center justify-between gap-2 xl:gap-3 text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0 pr-2 xl:pr-4">
 
               {/* "All Categories" Dropdown Trigger */}
               <div className="relative" ref={megaMenuRef}>
@@ -322,7 +324,7 @@ const Navbar = () => {
                 <Link
                   key={link.name}
                   to={link.path}
-                  className="hover:text-[#C49338] transition-colors duration-200 py-2 whitespace-nowrap"
+                  className={`hover:text-[#C49338] transition-colors duration-200 py-2 whitespace-nowrap ${link.desktopClass || ''}`}
                 >
                   {link.name}
                 </Link>
@@ -341,7 +343,7 @@ const Navbar = () => {
             </div>
 
             {/* Right Action Links: Compact Search Bar | Contact & Enquiry | Wishlist | Cart */}
-            <div className="hidden lg:flex items-center gap-2.5 xl:gap-4 2xl:gap-5 justify-end text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0">
+            <div className="hidden lg:flex items-center gap-2 xl:gap-3 justify-between pl-2 xl:pl-4 text-[12px] xl:text-[13px] font-sans text-[#2D211C] min-w-0">
 
               {/* Compact Inline Search Bar */}
               <div className="relative w-28 xl:w-36 2xl:w-44 shrink-0" ref={searchContainerRef}>
